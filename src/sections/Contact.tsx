@@ -1,147 +1,423 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Reveal } from '../components/Reveal';
+import { SplitText } from '../components/SplitText';
 import { Footer } from '../components/Footer';
-import { Magnetic } from '../components/Magnetic';
 import { profile } from '../data/profile';
+import { playHoverSound, playSelectSound, playSuccessSound } from '../utils/audio';
+import { showToast } from '../hooks/useToast';
+import { ContactBackdrop } from '../components/ContactBackdrop';
+
+type DispatchIntent = 'hiring' | 'project' | 'collab';
+
+const DISPATCH_PRESETS: Record<
+  DispatchIntent,
+  { code: string; label: string; subject: string; placeholder: string }
+> = {
+  hiring: {
+    code: '01',
+    label: 'HIRING',
+    subject: 'Engineering Role Opportunity — Suveer Raj Sinha',
+    placeholder: 'Hi Suveer, we are hiring for a Full-Stack / Frontend Engineer role and would love to chat...',
+  },
+  project: {
+    code: '02',
+    label: 'PROJECT',
+    subject: '3D Web / Real-Time System Build Inquiry',
+    placeholder: 'Hi Suveer, we have an interactive 3D or full-stack web application in mind...',
+  },
+  collab: {
+    code: '03',
+    label: 'COLLAB',
+    subject: 'Technical Collaboration / Open Source',
+    placeholder: 'Hey Suveer, saw your portfolio and wanted to connect on a build or idea...',
+  },
+};
+
+function getIstTimeString() {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return 'UTC+5:30';
+  }
+}
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const [intent, setIntent] = useState<DispatchIntent>('hiring');
+  const [senderName, setSenderName] = useState('');
+  const [message, setMessage] = useState('');
+  const [istTime, setIstTime] = useState(() => getIstTimeString());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setIstTime(getIstTimeString());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(profile.email);
+    playSuccessSound();
     setCopied(true);
+    showToast('EMAIL COPIED // READY TO COMPOSE', 'accent');
     setTimeout(() => setCopied(false), 3000);
   };
+
+  const handleTransmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    playSuccessSound();
+    const preset = DISPATCH_PRESETS[intent];
+    const bodyLines = [
+      senderName.trim() ? `From: ${senderName.trim()}` : '',
+      `Intent: ${preset.label}`,
+      '',
+      message.trim() || preset.placeholder,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(
+      preset.subject,
+    )}&body=${encodeURIComponent(bodyLines)}`;
+
+    showToast('DISPATCH READY // OPENING MAIL CLIENT', 'accent');
+    window.location.href = mailtoUrl;
+  };
+
+  const activePreset = DISPATCH_PRESETS[intent];
 
   return (
     <section
       id="contact"
-      className="min-h-screen min-h-svh flex flex-col justify-between px-6 lg:pl-40 lg:pr-24 pt-20 pb-6 relative"
+      className="contact-section relative w-full min-h-screen min-h-svh flex flex-col justify-between px-6 sm:px-10 lg:pl-36 lg:pr-20 pt-24 pb-6 overflow-x-clip"
     >
-      <div className="my-auto max-w-6xl w-full">
-        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
-          {/* Left Column: Heading & Direct Actions */}
-          <div>
+      <ContactBackdrop activeIntent={intent} />
+      {/* <div aria-hidden="true" className="contact-seam-top" /> */}
+
+      {/* Concentric orbital beacon arcs behind the Dispatch Console */}
+      {/* <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="contact-orbital-backdrop"
+      >
+        <defs>
+          <radialGradient id="contactBeaconFade" cx="74%" cy="52%" r="48%">
+            <stop offset="0%" stopColor="rgba(255, 122, 28, 0.28)" />
+            <stop offset="55%" stopColor="rgba(255, 122, 28, 0.08)" />
+            <stop offset="100%" stopColor="rgba(255, 122, 28, 0)" />
+          </radialGradient>
+        </defs>
+
+        {/* Orbital rings centered behind the right-side console */}
+        {/* <circle
+          cx="1065"
+          cy="468"
+          r="190"
+          fill="none"
+          stroke="url(#contactBeaconFade)"
+          strokeWidth="1"
+        />
+        <circle
+          cx="1065"
+          cy="468"
+          r="295"
+          fill="none"
+          stroke="url(#contactBeaconFade)"
+          strokeWidth="1"
+          strokeDasharray="3 8"
+          className="contact-ring-spin"
+        />
+        <circle
+          cx="1065"
+          cy="468"
+          r="410"
+          fill="none"
+          stroke="url(#contactBeaconFade)"
+          strokeWidth="0.9"
+          strokeDasharray="1 10"
+        />
+
+        {/* Diagonal telemetry signal vector connecting left headline to right console */}
+        {/* <line
+          x1="144"
+          y1="760"
+          x2="1360"
+          y2="120"
+          stroke="rgba(255, 122, 28, 0.06)"
+          strokeWidth="1"
+          strokeDasharray="4 8" */}
+      {/* </svg> */} 
+
+      {/* <div aria-hidden="true" className="contact-seam-top" /> */}
+
+      {/* Main Split Stage */}
+      <div className="relative z-10 my-auto max-w-[1340px] mx-auto w-full py-6">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* ===============================================================
+              LEFT COLUMN (6 cols): Monumental Display Headline + Email Dock
+             =============================================================== */}
+          <div className="lg:col-span-6">
             <Reveal>
-              <p className="mono-label text-accent text-xs mb-1">CONNECT // 10</p>
-              <h2 className="font-semibold tracking-tight text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05] mb-5">
-                Have something worth building? Let's talk.
+              <div className="flex items-center gap-3 mb-2">
+                <span className="mono-label text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-text-muted">
+                  <span className="text-accent">07</span> — INITIATE TRANSMISSION
+                </span>
+                <span className="contact-accent-line" />
+              </div>
+
+              <h2 className="contact-display uppercase leading-[0.88] tracking-tight text-[clamp(2.8rem,5.6vw,5.25rem)] mb-5">
+                <SplitText as="span" trigger="scroll" stagger={0.025} duration={0.65}>
+                  {"LET'S BUILD"}
+                </SplitText>
+                <br />
+                <span className="text-accent">SOMETHING REAL.</span>
               </h2>
-              <p className="text-text-muted text-sm sm:text-base max-w-lg mb-8 leading-relaxed">
-                Whether you're hiring for a high-impact engineering role, need a real-time system or
-                3D web application, or just want to connect — my inbox is always open.
+
+              <p className="text-text-muted text-sm sm:text-base max-w-lg mb-7 leading-relaxed">
+                Open to high-impact software engineering roles, real-time systems, and interactive
+                3D web builds. Copy my direct address or configure a quick dispatch on the right.
               </p>
 
-              {/* Email Copy + Open Client Buttons */}
-              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-6">
+              {/* Unified Obsidian Email Command Dock */}
+              <div className="inline-flex flex-wrap sm:flex-nowrap items-stretch rounded-xl border border-white/14 bg-[#0b0806] shadow-[0_14px_34px_rgba(0,0,0,0.8)] overflow-hidden max-w-full mb-6">
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="px-4 sm:px-5 py-3 rounded-xl border border-line bg-panel/70 hover:border-accent hover:bg-panel transition-all duration-300 flex items-center gap-3 group text-left cursor-pointer min-w-0"
+                  onMouseEnter={playHoverSound}
+                  className="px-4 py-3 flex items-center gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer group min-w-0"
                   aria-label="Copy email address to clipboard"
                 >
-                  <span className="font-mono text-xs sm:text-sm text-text group-hover:text-accent transition-colors font-medium truncate">
+                  <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+                  <span className="font-mono text-xs sm:text-sm text-[#ebe4d8] group-hover:text-accent transition-colors truncate">
                     {profile.email}
-                  </span>
-                  <span className="p-1 rounded bg-ink border border-line text-text-dim group-hover:text-accent transition-colors">
-                    {copied ? (
-                      <svg aria-hidden="true" className="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : (
-                      <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                      </svg>
-                    )}
                   </span>
                 </button>
 
-                <Magnetic
-                  href={`mailto:${profile.email}`}
-                  className="bg-accent text-ink font-medium px-5 py-3 rounded-xl text-xs sm:text-sm hover:bg-accent-dim transition-colors inline-flex items-center gap-2"
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  onMouseEnter={playHoverSound}
+                  className="px-3.5 py-3 border-l border-white/10 mono-label text-[10px] font-semibold tracking-wider uppercase text-text-muted hover:text-accent hover:bg-white/[0.04] transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
-                  Send Email
-                  <span aria-hidden="true">&rarr;</span>
-                </Magnetic>
+                  {copied ? (
+                    <>
+                      <span className="text-emerald-400">✓</span>
+                      <span className="text-emerald-400">COPIED</span>
+                    </>
+                  ) : (
+                    <span>COPY</span>
+                  )}
+                </button>
+
+                <a
+                  href={`mailto:${profile.email}`}
+                  onMouseEnter={playHoverSound}
+                  className="px-4 py-3 border-l border-accent/40 bg-accent text-[#050302] mono-label text-[11px] font-bold tracking-wider uppercase hover:bg-[#ff9242] transition-colors flex items-center gap-1.5 shrink-0"
+                >
+                  <span>DIRECT MAIL</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
               </div>
 
-              {/* Copy Feedback Micro-Toast */}
-              <div className={`h-5 transition-all duration-300 ${copied ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1 pointer-events-none'}`}>
-                <span className="mono-label text-[10px] text-emerald-400 font-medium flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  COPIED TO CLIPBOARD // READY TO COMPOSE
+              {/* Profiles & Quick Telemetry Bar */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 border-t border-white/10">
+                <span className="mono-label text-[10px] tracking-[0.24em] text-text-muted/65 uppercase">
+                  NETWORK //
                 </span>
-              </div>
-
-              {/* Social Links */}
-              <div className="flex items-center gap-5 mt-4 pt-4 border-t border-line/50">
-                <span className="mono-label text-[10px] text-text-dim">PROFILES //</span>
                 <a
                   href={profile.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="link-underline mono-label text-xs hover:text-accent transition-colors"
+                  onMouseEnter={playHoverSound}
+                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
                 >
-                  LinkedIn
+                  <span>LinkedIn</span>
+                  <span className="text-accent text-[10px]">↗</span>
                 </a>
                 <a
                   href={profile.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="link-underline mono-label text-xs hover:text-accent transition-colors"
+                  onMouseEnter={playHoverSound}
+                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
                 >
-                  GitHub
+                  <span>GitHub</span>
+                  <span className="text-accent text-[10px]">↗</span>
+                </a>
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onMouseEnter={playHoverSound}
+                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
+                >
+                  <span>Resume</span>
+                  <span className="text-accent text-[10px]">↗</span>
                 </a>
               </div>
             </Reveal>
           </div>
 
-          {/* Right Column: Live Dispatch & Availability Card */}
-          <Reveal delay={0.15}>
-            <div className="rounded-2xl border border-line bg-panel/40 backdrop-blur-md p-6 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-line/60 pb-3 mb-5">
-                <span className="mono-label text-[10px] text-accent font-semibold tracking-wider flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                  DISPATCH // STATUS
-                </span>
-                <span className="font-mono text-[10px] text-text-dim">IST // UTC+5:30</span>
-              </div>
-
-              <div className="space-y-4 font-mono text-xs">
-                <div className="flex flex-col items-start gap-1 py-1.5 border-b border-line/30 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-text-dim">AVAILABILITY</span>
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_currentColor]" />
-                    OPEN FOR ROLES
+          {/* ===============================================================
+              RIGHT COLUMN (6 cols): Interactive Dispatch & Telemetry Console
+             =============================================================== */}
+          <div className="lg:col-span-6">
+            <Reveal delay={0.12}>
+              <form
+                onSubmit={handleTransmit}
+                className="contact-console rounded-2xl p-5 sm:p-6 flex flex-col gap-4"
+              >
+                {/* Console Top Bar: Live Status + Ticking IST Clock */}
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span className="mono-label text-[10px] text-accent font-semibold tracking-[0.22em] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                    DISPATCH // CONSOLE
                   </span>
+
+                  <div className="flex items-center gap-3 mono-label text-[10px]">
+                    <span className="hidden sm:inline-flex items-center gap-1.5 text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      OPEN FOR ROLES
+                    </span>
+                    <span className="text-text-muted/75 border-l border-white/10 pl-3">
+                      IST {istTime}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex flex-col items-start gap-1 py-1.5 border-b border-line/30 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-text-dim">RESPONSE TIME</span>
-                  <span className="text-text font-medium">&lt; 24 HOURS</span>
+                {/* Telemetry Metadata Strip */}
+                <div className="grid grid-cols-3 gap-2 text-[10px] font-mono bg-[#070504] border border-white/[0.07] rounded-lg p-2.5">
+                  <div>
+                    <span className="text-text-dim block text-[9px]">SLA</span>
+                    <span className="text-[#ebe4d8] font-medium">&lt; 24 HRS</span>
+                  </div>
+                  <div className="border-x border-white/[0.07] px-2">
+                    <span className="text-text-dim block text-[9px]">MODE</span>
+                    <span className="text-accent font-medium">REMOTE / HYBRID</span>
+                  </div>
+                  <div className="pl-1">
+                    <span className="text-text-dim block text-[9px]">STACK</span>
+                    <span className="text-[#ebe4d8] font-medium truncate block">
+                      3D • FULL-STACK
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex flex-col items-start gap-1 py-1.5 border-b border-line/30 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-text-dim">WORK PREFERENCE</span>
-                  <span className="text-accent font-medium">REMOTE / HYBRID</span>
+                {/* Intent Selector Tabs */}
+                <div>
+                  <label className="mono-label text-[9px] uppercase tracking-[0.22em] text-text-muted/75 block mb-2">
+                    01 // SELECT TRANSMISSION INTENT
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(Object.keys(DISPATCH_PRESETS) as DispatchIntent[]).map((key) => {
+                      const item = DISPATCH_PRESETS[key];
+                      const active = intent === key;
+
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            playSelectSound();
+                            setIntent(key);
+                          }}
+                          onMouseEnter={playHoverSound}
+                          className={`px-2.5 py-2 rounded-lg font-mono text-[11px] border transition-colors flex items-center justify-between cursor-pointer ${
+                            active
+                              ? 'bg-accent border-[#fff1d6] text-[#050302] font-bold shadow-[0_0_16px_rgba(255,122,28,0.32)]'
+                              : 'bg-[#090605] border-white/10 text-text-muted hover:border-accent/50 hover:text-[#ebe4d8]'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <span
+                            className={`text-[9px] ${
+                              active ? 'text-[#050302]/75' : 'text-text-dim'
+                            }`}
+                          >
+                            {item.code}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="flex flex-col items-start gap-1 py-1.5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-text-dim">FOCUS AREAS</span>
-                  <span className="text-text font-medium text-right">3D WEB • REAL-TIME • FULL-STACK</span>
+                {/* Sender Name Input */}
+                <div>
+                  <label
+                    htmlFor="dispatch-name"
+                    className="mono-label text-[9px] uppercase tracking-[0.22em] text-text-muted/75 block mb-1.5"
+                  >
+                    02 // YOUR NAME OR TEAM
+                  </label>
+                  <input
+                    id="dispatch-name"
+                    type="text"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="e.g. Alex Rivera — Engineering Lead"
+                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-[#ebe4d8] placeholder:text-text-dim/55 focus:outline-none transition-colors"
+                  />
                 </div>
-              </div>
 
-              <div className="mt-6 pt-4 border-t border-line/60 flex items-center justify-between">
-                <span className="mono-label text-[9px] text-text-dim">DIRECT INBOX</span>
-                <span className="mono-label text-[10px] text-accent">OPEN 24/7</span>
-              </div>
-            </div>
-          </Reveal>
+                {/* Message Brief Input */}
+                <div>
+                  <label
+                    htmlFor="dispatch-brief"
+                    className="mono-label text-[9px] uppercase tracking-[0.22em] text-text-muted/75 block mb-1.5"
+                  >
+                    03 // TRANSMISSION BRIEF
+                  </label>
+                  <textarea
+                    id="dispatch-brief"
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={activePreset.placeholder}
+                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-[#ebe4d8] placeholder:text-text-dim/55 focus:outline-none transition-colors resize-none leading-relaxed"
+                  />
+                </div>
+
+                {/* Transmit Action Bar */}
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
+                  <span className="mono-label text-[9px] text-text-muted/65 truncate">
+                    SUBJECT: {activePreset.subject}
+                  </span>
+
+                  <button
+                    type="submit"
+                    onMouseEnter={playHoverSound}
+                    className="px-4 py-2 rounded-lg bg-accent hover:bg-[#ff9242] text-[#050302] mono-label text-[11px] font-bold tracking-wider uppercase transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(255,122,28,0.28)]"
+                  >
+                    <span>TRANSMIT</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </form>
+            </Reveal>
+          </div>
         </div>
       </div>
 
+      {/* Bottom Architectural Footer */}
       <Footer />
+
+      {/* Right-Edge Vertical Counter */}
+      <div
+        aria-hidden="true"
+        className="contact-vertical-index mono-label hidden md:flex items-center gap-3 text-[11px] tracking-[0.3em] text-text-muted"
+      >
+        <span>
+          <span className="text-accent">07</span> / 07
+        </span>
+      </div>
     </section>
   );
 }

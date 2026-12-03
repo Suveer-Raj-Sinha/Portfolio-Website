@@ -1,96 +1,136 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { profile } from '../data/profile';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 import { Magnetic } from '../components/Magnetic';
 import { SplitText } from '../components/SplitText';
-import { HeroOrbitalCanvas, type CanvasControlsState } from '../components/HeroOrbitalCanvas';
-import { HeroCanvasControls } from '../components/HeroCanvasControls';
-import { useState } from 'react';
 
-const HEADLINE_LINES = [
-  { text: "HELLO. I'M", delay: 0.2  },
-  { text: 'SUVEER RAJ', delay: 0.34 },
-  { text: 'SINHA.',     delay: 0.48 },
+const SUPPORTING_LINES = [
+  'Turning ideas into intuitive, immersive digital experiences.',
+  'I craft digital experiences through thoughtful interfaces, intuitive interactions, and purposeful design.',
+  'Where thoughtful design meets interactive technology.',
 ];
+
+const HEADLINE_LINES = ['EXPERIENCES', 'WORTH FALLING', 'FOR.'];
 
 export function Hero() {
   const { prefersReducedMotion, ready } = useDeviceCapability();
   const subRef = useRef<HTMLDivElement | null>(null);
-  const [controls, setControls] = useState<CanvasControlsState>({
-    geometry: 'sphere',
-    speed: 1,
-    density: 'standard',
-  });
+  const [activeLine, setActiveLine] = useState(0);
 
-  /* Sub-content fade — still a single tween, not using SplitText */
+  useEffect(() => {
+    if (!ready || prefersReducedMotion) return;
+
+    const interval = window.setInterval(() => {
+      setActiveLine((current) => (current + 1) % SUPPORTING_LINES.length);
+    }, 4000);
+
+    return () => window.clearInterval(interval);
+  }, [ready, prefersReducedMotion]);
+
   useEffect(() => {
     if (!ready || prefersReducedMotion || !subRef.current) return;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         subRef.current,
-        { autoAlpha: 0, y: 16 },
-        { autoAlpha: 1, y: 0, duration: 0.8, delay: 0.8, ease: 'power3.out' },
+        { autoAlpha: 0, y: 20 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 1,
+          delay: 0.8,
+          ease: 'power3.out',
+        },
       );
     });
+
     return () => ctx.revert();
   }, [ready, prefersReducedMotion]);
 
   return (
-    <section
-      id="hero"
-      className="min-h-screen min-h-svh flex flex-col justify-center px-6 lg:pl-40 lg:pr-24 pt-24 pb-16 relative"
-    >
-      <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center max-w-7xl">
-        {/* Left: Kinetic Typography & Actions */}
-        <div>
-          <h1
-            aria-label="Hello. I'm Suveer Raj Sinha."
-            className="font-semibold leading-[0.95] tracking-tight text-[clamp(2.25rem,8vw,7rem)]"
-          >
-            {HEADLINE_LINES.map(({ text, delay }) => (
-              <SplitText
-                key={text}
-                as="span"
-                className="block"
-                trigger="load"
-                delay={delay}
-                stagger={0.08}
-                duration={0.9}
-                clip
-              >
-                {text}
-              </SplitText>
-            ))}
-          </h1>
+    <section id="hero" className="monolith-hero">
+      <div className="monolith-hero__background" aria-hidden="true">
+        <img
+          src="/images/monolith-hero.png"
+          alt=""
+          fetchPriority="high"
+        />
+      </div>
 
-          <div ref={subRef} className="mt-8 max-w-xl">
-            <p className="text-accent text-base sm:text-lg font-medium mb-2.5">{profile.role}</p>
-            <p className="text-text-muted text-sm sm:text-base leading-relaxed">{profile.tagline}</p>
+      <div className="monolith-hero__overlay" aria-hidden="true" />
 
-            <div className="flex flex-wrap gap-3.5 mt-7">
-              <Magnetic
-                href="#projects"
-                className="bg-accent text-ink font-medium px-6 py-3 rounded-full text-xs sm:text-sm hover:bg-accent-dim transition-colors inline-block"
-              >
-                View my work
-              </Magnetic>
-              <Magnetic
-                href="#contact"
-                className="border border-line-strong px-6 py-3 rounded-full text-xs sm:text-sm hover:border-accent hover:text-accent transition-colors inline-block"
-              >
-                Get in touch
-              </Magnetic>
+      <div className="monolith-hero__content">
+        {/* Top header removed: the fixed Nav already carries the name,
+            and the discipline label now lives in the bottom strip. */}
+
+        <div className="monolith-hero__main">
+          <div className="monolith-hero__copy">
+            <p className="monolith-hero__eyebrow">
+              DESIGNING DIGITAL EXPERIENCES
+            </p>
+
+            <h1
+              className="monolith-hero__headline"
+              aria-label="Experiences worth falling for."
+            >
+              {HEADLINE_LINES.map((line, index) => (
+                <span className="monolith-hero__line" key={line}>
+                  <SplitText
+                    as="span"
+                    trigger="load"
+                    delay={0.25 + index * 0.16}
+                    stagger={0.045}
+                    duration={0.9}
+                    clip
+                  >
+                    {line}
+                  </SplitText>
+                </span>
+              ))}
+            </h1>
+
+            <div ref={subRef} className="monolith-hero__details">
+              <div className="monolith-hero__description">
+                <p key={activeLine}>
+                  {SUPPORTING_LINES[activeLine]}
+                </p>
+              </div>
+
+              <div className="monolith-hero__actions">
+                <Magnetic
+                  href="#projects"
+                  className="monolith-hero__button monolith-hero__button--primary"
+                >
+                  Explore my work <span>↗</span>
+                </Magnetic>
+
+                <Magnetic
+                  href="#contact"
+                  className="monolith-hero__button monolith-hero__button--secondary"
+                >
+                  Get in touch
+                </Magnetic>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Interactive 3D Orbital Wireframe Canvas & HUD Controls */}
-        <div className="hidden lg:flex flex-col items-center justify-center relative gap-4">
-          <HeroOrbitalCanvas controls={controls} />
-          <HeroCanvasControls controls={controls} onChange={setControls} />
-        </div>
+        <footer className="monolith-hero__bottom">
+          <span>
+            BASED IN INDIA <i style={{ fontStyle: 'normal', color: 'var(--hero-orange)', padding: '0 5px' }}>·</i> FRONTEND / UI·UX
+          </span>
+
+          <a href="#about">
+            SCROLL TO EXPLORE <span>↓</span>
+          </a>
+
+          <span>01 — THE BEGINNING</span>
+        </footer>
       </div>
+
+      <span className="monolith-hero__index" aria-hidden="true">
+        01 / 07
+      </span>
     </section>
   );
 }

@@ -1,8 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Reveal } from '../components/Reveal';
 import { SplitText } from '../components/SplitText';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
+import Manifesto3DBackground from '../components/manifesto3d/Manifesto3DBackground';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const DOMAINS = [
   'Full-Stack Development',
@@ -19,22 +23,71 @@ const CYCLE_WORDS = [
 ];
 
 export function Manifesto() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const cycleRef = useRef<HTMLSpanElement | null>(null);
   const { prefersReducedMotion, ready } = useDeviceCapability();
+  const [accentHex, setAccentHex] = useState('#ff7a1c');
 
+  // Sync 3D sphere colors with the active theme.
+  // Your stylesheet defines --color-accent (not --accent), so read that first.
+  useEffect(() => {
+    const readThemeColor = () => {
+      const styles = getComputedStyle(document.documentElement);
+      const val =
+        styles.getPropertyValue('--color-accent').trim() ||
+        styles.getPropertyValue('--accent').trim();
+      if (val) setAccentHex(val);
+    };
+
+    readThemeColor();
+    const observer = new MutationObserver(readThemeColor);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'class', 'data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Smooth scroll-linked cross-fade & lift between Hero -> Manifesto -> Next Section
+  useEffect(() => {
+    if (!ready || prefersReducedMotion || !sectionRef.current || !contentRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        contentRef.current,
+        { opacity: 0.25, y: 36 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            end: 'top 25%',
+            scrub: 0.6,
+          },
+        },
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [ready, prefersReducedMotion]);
+
+  // Cycling discipline word
   useEffect(() => {
     if (!ready || !cycleRef.current) return;
-
     const el = cycleRef.current;
 
     if (prefersReducedMotion) {
+      el.textContent = CYCLE_WORDS[0];
       gsap.set(el, { autoAlpha: 1, y: 0 });
       return;
     }
 
     let idx = 0;
     el.textContent = CYCLE_WORDS[0];
-    gsap.set(el, { autoAlpha: 0, y: 14 });
+    gsap.set(el, { autoAlpha: 0, y: 12 });
 
     const ctx = gsap.context(() => {
       const step = () => {
@@ -42,7 +95,7 @@ export function Manifesto() {
           .to(el, {
             autoAlpha: 1,
             y: 0,
-            duration: 0.5,
+            duration: 0.45,
             ease: 'power2.out',
           })
           .to(el, {
@@ -54,7 +107,7 @@ export function Manifesto() {
             onComplete() {
               idx = (idx + 1) % CYCLE_WORDS.length;
               el.textContent = CYCLE_WORDS[idx];
-              gsap.set(el, { y: 14 });
+              gsap.set(el, { y: 12 });
               step();
             },
           });
@@ -68,46 +121,111 @@ export function Manifesto() {
 
   return (
     <section
+      ref={sectionRef}
       id="manifesto"
-      className="min-h-screen min-h-svh flex flex-col justify-center px-6 lg:pl-40 lg:pr-24 py-12 relative"
+      // aspect-video + overflow-hidden removed: they forced a 16:9 box and clipped
+      // the 3D sphere at the section edges. overflow-x-clip stops sideways scroll
+      // while letting the sphere bleed up/down into neighbouring sections.
+      className="manifesto-section relative w-full min-h-svh overflow-x-clip flex flex-col justify-between px-6 sm:px-10 lg:pl-36 lg:pr-20 py-10 lg:py-14"
     >
-      <SplitText
-        as="h2"
-        className="font-semibold leading-[1.05] tracking-tight text-[clamp(2rem,6vw,4.5rem)] max-w-4xl"
-        trigger="scroll"
-        stagger={0.04}
-        duration={0.75}
-      >
-        I build intelligent, interactive experiences that bring together code, data, and the real world.
-      </SplitText>
+      {/* Real-time 3D hollow geometric spheres */}
+      <Manifesto3DBackground accentColor={accentHex} />
 
+      {/* Blueprint hairline grid removed: it drew boxy lines that broke continuity */}
+
+      {/* Top Section Index */}
+      <div className="relative z-10 flex items-center gap-4">
+        <span className="mono-label text-[11px] sm:text-xs tracking-[0.3em] uppercase text-text-muted">
+          <span className="text-accent">02</span> — THE MANIFESTO
+        </span>
+        <span className="manifesto-accent-line" />
+      </div>
+
+      {/* Center Split */}
       <div
-        aria-hidden="true"
-        className="mt-14 h-[1.35em] overflow-hidden text-[clamp(1.75rem,5vw,3.5rem)]"
+        ref={contentRef}
+        className="relative z-10 my-auto grid grid-cols-1 lg:grid-cols-12 items-end gap-8 lg:gap-10"
       >
-        <span
-          ref={cycleRef}
-          className="block font-semibold text-accent"
-          style={{ opacity: 0 }}
-        >
-          {CYCLE_WORDS[0]}
+        <div className="lg:col-span-8">
+          <h2 className="manifesto-display uppercase leading-[0.88] tracking-tight text-[clamp(2.4rem,6vw,6rem)]">
+            <SplitText as="span" trigger="scroll" stagger={0.03} duration={0.7}>
+              {"I don’t just build"}
+            </SplitText>{' '}
+            <span className="text-accent">websites.</span>{' '}
+            <SplitText as="span" trigger="scroll" stagger={0.03} duration={0.7}>
+              {"I build experiences that feel alive."}
+            </SplitText>
+          </h2>
+
+          {/* Animated Cycling Focus Word (strictly clipped inside row) */}
+          <div
+            aria-hidden="true"
+            className="mt-5 lg:mt-7 flex items-center gap-3.5 h-9 overflow-hidden"
+          >
+            <span className="mono-label text-[11px] uppercase tracking-[0.28em] text-text-muted">
+              Focus //
+            </span>
+            <div className="relative h-8 overflow-hidden flex items-center">
+              <span
+                ref={cycleRef}
+                className="manifesto-display text-2xl sm:text-3xl text-accent tracking-wider leading-none"
+                style={{ opacity: 0 }}
+              >
+                {CYCLE_WORDS[0]}
+              </span>
+            </div>
+          </div>
+
+          <p className="sr-only">
+            Focus areas: {CYCLE_WORDS.join(', ')}
+          </p>
+        </div>
+
+        {/* Right Philosophy Copy + Domain Pills */}
+        <div className="lg:col-span-4 space-y-5">
+          <Reveal delay={0.1}>
+            <div className="space-y-3 text-sm sm:text-[0.95rem] leading-relaxed text-text-muted">
+              <p>
+                I believe technology should be more than functional. It should be{' '}
+                <span className="text-accent font-medium">intuitive, expressive</span>, and{' '}
+                <span className="text-accent font-medium">memorable.</span>
+              </p>
+              <p>
+                Bringing together code, data, and the real world — every interaction should have a reason to exist.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.18} className="flex flex-wrap gap-2">
+            {DOMAINS.map((domain) => (
+              <span
+                key={domain}
+                className="mono-label manifesto-pill border border-line-strong rounded-full px-3 py-1 text-text-muted text-[11px]"
+              >
+                {domain}
+              </span>
+            ))}
+          </Reveal>
+        </div>
+      </div>
+
+      {/* Bottom Tagline */}
+      <div className="relative z-10 flex items-center gap-4">
+        <span className="h-px w-6 bg-accent" />
+        <span className="mono-label text-[11px] uppercase tracking-[0.28em] text-text-muted">
+          Built with intention.
         </span>
       </div>
 
-      <p className="sr-only">
-        Focus areas: {CYCLE_WORDS.join(', ')}
-      </p>
-
-      <Reveal delay={0.1} className="flex flex-wrap gap-3 mt-10">
-        {DOMAINS.map((domain) => (
-          <span
-            key={domain}
-            className="mono-label border border-line-strong rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-text-muted text-xs sm:text-[0.8125rem]"
-          >
-            {domain}
-          </span>
-        ))}
-      </Reveal>
+      {/* Right-Edge Vertical Counter */}
+      <div
+        aria-hidden="true"
+        className="manifesto-vertical-index mono-label hidden md:flex items-center gap-3 text-[11px] tracking-[0.3em] text-text-muted"
+      >
+        <span>
+          <span className="text-accent">02</span> / 07
+        </span>
+      </div>
     </section>
   );
 }

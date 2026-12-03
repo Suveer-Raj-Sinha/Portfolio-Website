@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 
 @theme {
   --font-display: 'Space Grotesk', system-ui, sans-serif;
@@ -281,4 +282,3150 @@ html[data-theme="cobalt"] {
   .project-preview:hover {
     transform: scale(1.015);
   }
+}
+
+
+/* =========================================
+   FONTS
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+
+/* =========================================
+   THE MONOLITH — HERO
+========================================= */
+
+.monolith-hero {
+  --hero-orange: #ff762e;
+  --hero-white: #f4f1eb;
+  --hero-muted: rgba(244, 241, 235, 0.65);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  padding: 38px 7vw 30px;
+
+  overflow: hidden;
+  background: #090909;
+  color: var(--hero-white);
+}
+
+
+/* =========================================
+   BACKGROUND IMAGE
+========================================= */
+
+
+/* =========================================
+   BACKGROUND IMAGE — CINEMATIC DEPTH
+========================================= */
+
+.monolith-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  background: #090909;
+}
+
+.monolith-hero__background img {
+  width: 100%;
+  height: 100%;
+  display: block;
+
+  object-fit: cover;
+  object-position: center 55%;
+
+  transform: scale(1.025);
+  animation: monolith-image-enter 1.8s ease-out both;
+}
+
+/* Atmospheric light and depth */
+.monolith-hero__background::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 72% 48%,
+      rgba(255, 139, 66, 0.16) 0%,
+      rgba(255, 139, 66, 0.07) 24%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 78% 80%,
+      rgba(190, 93, 38, 0.10) 0%,
+      transparent 48%
+    );
+
+  mix-blend-mode: screen;
+  opacity: 0.8;
+}
+
+/* Soft cinematic vignette */
+.monolith-hero__background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 70% 48%,
+      transparent 25%,
+      rgba(0, 0, 0, 0.16) 72%,
+      rgba(0, 0, 0, 0.48) 100%
+    );
+}
+
+
+
+/* =========================================
+   CINEMATIC OVERLAY
+========================================= */
+
+
+.monolith-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 5, 5, 0.94) 0%,
+      rgba(5, 5, 5, 0.78) 25%,
+      rgba(5, 5, 5, 0.38) 53%,
+      rgba(5, 5, 5, 0.04) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 5, 5, 0.68) 0%,
+      transparent 30%,
+      transparent 75%,
+      rgba(5, 5, 5, 0.32) 100%
+    );
+}
+
+
+
+/* =========================================
+   CONTENT WRAPPER
+========================================= */
+
+.monolith-hero__content {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.monolith-hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.monolith-hero__name {
+  color: var(--hero-white);
+
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+
+  text-decoration: none;
+}
+
+.monolith-hero__discipline {
+  color: var(--hero-muted);
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-align: right;
+}
+
+.monolith-hero__discipline i {
+  padding: 0 5px;
+  color: var(--hero-orange);
+  font-style: normal;
+}
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.monolith-hero__main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 65px 0 75px;
+}
+
+.monolith-hero__copy {
+  width: min(760px, 64%);
+  min-width: 0;
+}
+
+
+/* =========================================
+   EYEBROW
+========================================= */
+
+.monolith-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 0 0 24px;
+
+  color: var(--hero-orange);
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.monolith-hero__eyebrow::before {
+  content: '';
+  display: block;
+
+  width: 28px;
+  height: 1px;
+
+  background: var(--hero-orange);
+}
+
+
+/* =========================================
+   HEADLINE
+========================================= */
+
+.monolith-hero__headline {
+  margin: 0;
+
+  color: var(--hero-white);
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.2rem, 6.7vw, 6.8rem);
+  font-weight: 400;
+
+  letter-spacing: -0.025em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.monolith-hero__line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.monolith-hero__line > span {
+  display: inline-block;
+}
+
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.monolith-hero__details {
+  margin-top: 34px;
+  max-width: 460px;
+}
+
+.monolith-hero__description {
+  height: 90px;
+  max-width: 440px;
+  overflow: hidden;
+}
+
+.monolith-hero__description p {
+  margin: 0;
+  color: rgba(244, 241, 235, 0.76);
+
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(0.95rem, 1.15vw, 1.1rem);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+
+  animation: monolith-text-enter 0.55s ease both;
+}
+
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.monolith-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  margin-top: 30px;
+}
+
+.monolith-hero__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+
+  min-height: 48px;
+  padding: 0 22px;
+
+  border: 1px solid transparent;
+  border-radius: 2px;
+
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.83rem;
+  font-weight: 600;
+
+  text-decoration: none;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.monolith-hero__button--primary {
+  background: var(--hero-orange);
+  color: #111;
+}
+
+.monolith-hero__button--primary:hover {
+  background: #ff925a;
+  transform: translateY(-3px);
+}
+
+.monolith-hero__button--primary span {
+  font-size: 1rem;
+}
+
+.monolith-hero__button--secondary {
+  border-color: rgba(244, 241, 235, 0.3);
+  background: rgba(10, 10, 10, 0.15);
+  color: var(--hero-white);
+}
+
+.monolith-hero__button--secondary:hover {
+  border-color: var(--hero-white);
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-3px);
+}
+
+
+/* =========================================
+   BOTTOM BAR
+========================================= */
+
+.monolith-hero__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  color: rgba(244, 241, 235, 0.5);
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+}
+
+.monolith-hero__bottom a {
+  color: var(--hero-white);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.monolith-hero__bottom a:hover {
+  color: var(--hero-orange);
+}
+
+.monolith-hero__bottom a span {
+  margin-left: 8px;
+  color: var(--hero-orange);
+}
+
+
+/* =========================================
+   SECTION INDEX
+========================================= */
+
+.monolith-hero__index {
+  position: absolute;
+  right: 7vw;
+  bottom: 50%;
+  z-index: 1;
+
+  color: rgba(244, 241, 235, 0.35);
+
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+
+  writing-mode: vertical-rl;
+}
+
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes monolith-image-enter {
+  from {
+    opacity: 0.4;
+    transform: scale(1.08);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes monolith-text-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  .monolith-hero {
+    padding: 32px 6vw 26px;
+  }
+
+  .monolith-hero__copy {
+    width: min(680px, 78%);
+  }
+
+  .monolith-hero__headline {
+    font-size: clamp(3.4rem, 8.2vw, 6.2rem);
+  }
+
+  .monolith-hero__overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5, 5, 5, 0.88) 0%,
+        rgba(5, 5, 5, 0.65) 45%,
+        rgba(5, 5, 5, 0.2) 100%
+      ),
+      linear-gradient(
+        0deg,
+        rgba(5, 5, 5, 0.8),
+        transparent 55%
+      );
+  }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+  .monolith-hero {
+    min-height: 100svh;
+    padding: 25px 6vw 24px;
+  }
+
+  .monolith-hero__background img {
+    object-position: 62% center;
+  }
+
+  .monolith-hero__overlay {
+    background:
+      linear-gradient(
+        0deg,
+        #080808 0%,
+        rgba(8, 8, 8, 0.96) 12%,
+        rgba(8, 8, 8, 0.65) 48%,
+        rgba(8, 8, 8, 0.2) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(5, 5, 5, 0.35),
+        transparent
+      );
+  }
+
+  .monolith-hero__top {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .monolith-hero__name {
+    font-size: 0.85rem;
+  }
+
+  .monolith-hero__discipline {
+    max-width: 145px;
+    font-size: 0.55rem;
+    line-height: 1.7;
+  }
+
+  .monolith-hero__main {
+    align-items: flex-end;
+    padding: 0 0 48px;
+  }
+
+  .monolith-hero__copy {
+    width: 100%;
+  }
+
+  .monolith-hero__eyebrow {
+    margin-bottom: 18px;
+    font-size: 0.58rem;
+  }
+
+  .monolith-hero__headline {
+    font-size: clamp(3.3rem, 13.2vw, 5.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+
+  .monolith-hero__details {
+    margin-top: 25px;
+  }
+
+  .monolith-hero__description {
+    min-height: 78px;
+    max-width: 390px;
+  }
+
+  .monolith-hero__description p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .monolith-hero__actions {
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .monolith-hero__button {
+    min-height: 45px;
+    padding: 0 16px;
+    gap: 12px;
+    font-size: 0.76rem;
+  }
+
+  .monolith-hero__bottom {
+    gap: 12px;
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+  }
+
+  .monolith-hero__bottom > span:last-child {
+    display: none;
+  }
+
+  .monolith-hero__index {
+    display: none;
+  }
+}
+
+
+/* =========================================
+   NARROW PHONES
+========================================= */
+
+@media (max-width: 380px) {
+  .monolith-hero__headline {
+    font-size: clamp(2.85rem, 12.5vw, 3.3rem);
+  }
+
+  .monolith-hero__button {
+    padding: 0 13px;
+    font-size: 0.7rem;
+  }
+
+  .monolith-hero__bottom {
+    font-size: 0.48rem;
+  }
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .monolith-hero__background img,
+  .monolith-hero__description p {
+    animation: none;
+  }
+
+  .monolith-hero__button {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .monolith-hero__description {
+    height: 84px;
+  }
+}
+
+@keyframes monolith-image-atmosphere {
+  from {
+    transform: scale(1.025);
+  }
+
+  to {
+    transform: scale(1.075);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .monolith-hero__background img {
+    animation:
+      monolith-image-atmosphere 35s ease-in-out infinite alternate;
+  }
+}
+
+/* ==========================================================================
+   MANIFESTO SECTION
+   ========================================================================== */
+
+.manifesto-section {
+  --m-bg: var(--bg, #050302);
+  --m-text: var(--text, #f4efe6);
+  --m-muted: var(--text-muted, rgba(244, 239, 230, 0.68));
+  --m-accent: var(--accent, #f97316);
+  --m-line: var(--line, rgba(255, 255, 255, 0.06));
+  --m-line-strong: var(--line-strong, rgba(255, 255, 255, 0.16));
+
+  background-color: var(--m-bg);
+  color: var(--m-text);
+  isolation: isolate;
+}
+
+/* Monumental condensed display typography */
+.manifesto-display {
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  color: #e8e2d5;
+  text-wrap: balance;
+}
+
+/* Highlight "WEBSITES." (5th word) if SplitText splits by .word */
+.manifesto-display .word:nth-child(5),
+.manifesto-display span[data-word="websites."] {
+  color: var(--m-accent);
+}
+
+/* Gradient rule next to "02 — THE MANIFESTO" */
+.manifesto-accent-line {
+  display: inline-block;
+  width: clamp(3.5rem, 8vw, 6.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, var(--m-accent) 0%, transparent 100%);
+}
+
+/* Glassmorphic domain pills over the 3D atmospheric fog */
+.manifesto-pill {
+  background: rgba(12, 8, 6, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.manifesto-pill:hover {
+  border-color: var(--m-accent);
+  color: var(--m-text);
+  background: rgba(249, 115, 22, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Architectural blueprint hairlines */
+.manifesto-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.manifesto-grid-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--m-line);
+}
+
+.manifesto-grid-v--left {
+  left: 1.5rem;
+}
+
+.manifesto-grid-v--right {
+  right: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .manifesto-grid-v--left {
+    left: 10rem; /* aligns with lg:pl-40 */
+  }
+  .manifesto-grid-v--right {
+    right: 6rem; /* aligns with lg:pr-24 */
+  }
+}
+
+.manifesto-grid-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--m-line);
+}
+
+.manifesto-grid-h--top {
+  top: 4.5rem;
+}
+
+.manifesto-grid-h--bottom {
+  bottom: 4.5rem;
+}
+
+/* Top-right architectural registration crosshair */
+.manifesto-crosshair {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .manifesto-crosshair {
+    display: block;
+    position: absolute;
+    top: 4.5rem;
+    right: 6rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translate(50%, -50%);
+  }
+
+  .manifesto-crosshair::before,
+  .manifesto-crosshair::after {
+    content: '';
+    position: absolute;
+    background-color: rgba(244, 239, 230, 0.28);
+  }
+
+  .manifesto-crosshair::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+  }
+
+  .manifesto-crosshair::after {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+}
+
+/* Right-edge vertical section counter ("02 / 05") */
+.manifesto-vertical-index {
+  position: absolute;
+  right: 1.75rem;
+  top: 50%;
+  z-index: 10;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   MANIFESTO 3D BACKGROUND LAYERS
+   ========================================================================== */
+
+.manifesto-bg-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--m-bg, #050302);
+  z-index: 0;
+}
+
+.manifesto-bg-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(45% 50% at 88% 12%, rgba(255, 118, 34, 0.28), transparent 65%),
+    radial-gradient(45% 50% at 12% 88%, rgba(255, 110, 28, 0.22), transparent 65%),
+    var(--m-bg, #050302);
+}
+
+.manifesto-bg-canvas {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1s ease;
+}
+
+.manifesto-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 70% at 32% 52%,
+    rgba(5, 3, 2, 0.68) 0%,
+    rgba(5, 3, 2, 0.25) 65%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   CINEMATIC SECTION BRIDGE (HERO -> MANIFESTO)
+   ========================================================================== */
+
+.section-bridge {
+  position: relative;
+  z-index: 30;
+  height: 18rem;
+  margin-top: -9rem;
+  margin-bottom: -9rem;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* Deep feather dissolving the bottom of Hero and top of Manifesto into #050302 */
+.section-bridge-void {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(5, 3, 2, 0.72) 25%,
+    #050302 46%,
+    #050302 54%,
+    rgba(5, 3, 2, 0.72) 75%,
+    transparent 100%
+  );
+}
+
+/* Glowing horizontal horizon line that sweeps open on scroll */
+.section-bridge-horizon {
+  position: relative;
+  z-index: 2;
+  width: min(86vw, 76rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent, #ff7a1c) 30%,
+    #fff1d6 50%,
+    var(--accent, #ff7a1c) 70%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 24px 2px var(--accent, #ff7a1c),
+    0 0 60px 6px rgba(255, 122, 28, 0.25);
+  will-change: transform, opacity;
+}
+
+/* Center rotating architectural reticle ring */
+.section-bridge-ring {
+  position: absolute;
+  z-index: 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #ff7a1c) 65%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 122, 28, 0.18) 0%, transparent 70%);
+  will-change: transform, opacity;
+}
+
+.section-bridge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fff1d6;
+  box-shadow: 0 0 10px var(--accent, #ff7a1c);
+}
+
+/* Vertical light conduit connecting 01 -> 02 */
+.section-bridge-track {
+  position: absolute;
+  z-index: 1;
+  width: 1px;
+  height: 11rem;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.section-bridge-beam {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--accent, #ff7a1c) 50%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   SKILLS SECTION — SPLIT EDITORIAL HUD + ORBITAL ASTROLABE
+   ========================================================================== */
+
+
+/* ==========================================================================
+   SKILLS SECTION — SPLIT EDITORIAL HUD + ORBITAL ASTROLABE
+   ========================================================================== */
+
+.skills-section {
+  --s-bg: var(--bg, #050302);
+  --s-text: var(--text, #f4efe6);
+  --s-accent: var(--accent, #ff7a1c);
+  --s-line: rgba(255, 255, 255, 0.06);
+
+  background-color: var(--s-bg);
+  color: var(--s-text);
+  isolation: isolate;
+}
+
+@media (min-width: 1024px) {
+  .skills-section {
+    aspect-ratio: 16 / 9;
+    max-height: 100vh;
+    max-height: 100svh;
+  }
+}
+
+/* Typography */
+
+.skills-display {
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  color: #ebe4d8;
+}
+
+.skills-accent-line {
+  display: inline-block;
+  width: clamp(3rem, 7vw, 6rem);
+  height: 1px;
+  background: linear-gradient(90deg, var(--s-accent) 0%, transparent 100%);
+}
+
+/* ==========================================================================
+   ATMOSPHERE
+   ========================================================================== */
+
+.skills-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      38% 46% at 72% 52%,
+      rgba(255, 122, 28, 0.14) 0%,
+      rgba(255, 122, 28, 0.04) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      36% 42% at 14% 86%,
+      rgba(255, 122, 28, 0.08) 0%,
+      transparent 70%
+    ),
+    #050302;
+}
+
+/* ==========================================================================
+   SECTION SEAMS
+   ========================================================================== */
+
+.skills-seam-top,
+.skills-seam-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.skills-seam-top {
+  top: 0;
+  background: linear-gradient(180deg, #050302 0%, transparent 100%);
+}
+
+.skills-seam-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, #050302 0%, transparent 100%);
+}
+
+/* ==========================================================================
+   BLUEPRINT GRID
+   ========================================================================== */
+
+.skills-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.skills-grid-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--s-line) 15%,
+    var(--s-line) 85%,
+    transparent 100%
+  );
+}
+
+.skills-grid-v--left {
+  left: 1.5rem;
+}
+
+.skills-grid-v--right {
+  right: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .skills-grid-v--left {
+    left: 9rem;
+  }
+
+  .skills-grid-v--right {
+    right: 5rem;
+  }
+}
+
+.skills-grid-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--s-line);
+}
+
+.skills-grid-h--top {
+  top: 4.25rem;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--s-line) 18%,
+    var(--s-line) 82%,
+    transparent 100%
+  );
+}
+
+.skills-grid-h--bottom {
+  bottom: 2.25rem;
+}
+
+.skills-crosshair {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .skills-crosshair {
+    display: block;
+    position: absolute;
+    top: 4.25rem;
+    right: 5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    transform: translate(50%, -50%);
+  }
+
+  .skills-crosshair::before,
+  .skills-crosshair::after {
+    content: '';
+    position: absolute;
+    background-color: rgba(244, 239, 230, 0.28);
+  }
+
+  .skills-crosshair::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+  }
+
+  .skills-crosshair::after {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+}
+
+.skills-vertical-index {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  z-index: 20;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   LEFT COLUMN — DOMAIN TABS, MATRIX & SPEC HUD
+   ========================================================================== */
+
+.skill-domain-tab {
+  background: #0d0907;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(244, 239, 230, 0.78);
+}
+
+.skill-domain-tab:hover {
+  border-color: rgba(255, 122, 28, 0.55);
+  color: #ebe4d8;
+}
+
+.skill-domain-tab.is-selected {
+  background: var(--s-accent);
+  border-color: #fff1d6;
+  color: #050302;
+  box-shadow: 0 0 20px rgba(255, 122, 28, 0.35);
+}
+
+.skill-hud-panel {
+  background: #0b0806;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.skill-matrix-pill {
+  background: #120d0a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(244, 239, 230, 0.8);
+}
+
+.skill-matrix-pill:hover {
+  border-color: rgba(255, 122, 28, 0.6);
+  color: #ebe4d8;
+}
+
+.skill-matrix-pill.is-active {
+  background: rgba(255, 122, 28, 0.16);
+  border-color: var(--s-accent);
+  color: var(--s-accent);
+  box-shadow: 0 0 14px rgba(255, 122, 28, 0.24);
+}
+
+.skill-spec-card {
+  background: #0e0a07;
+  border: 1px solid rgba(255, 122, 28, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   RIGHT COLUMN — 3D ORBITAL ASTROLABE
+   ========================================================================== */
+
+/* Perspective root */
+
+.skill-3d-viewport {
+  perspective: 1050px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+/* Entire scene moves together */
+
+.skill-3d-world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   DECORATIVE ARMILLARY LAYER
+   ========================================================================== */
+
+.skill-3d-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.skill-astrolabe-aura {
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  transform: translateZ(-16px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 122, 28, 0.24) 0%,
+    rgba(255, 122, 28, 0.06) 46%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+/* Intersecting orbital rings */
+
+.skill-armillary-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.skill-armillary-ring--1 {
+  inset: 14%;
+  border: 1.25px solid rgba(255, 122, 28, 0.48);
+  box-shadow: 0 0 22px rgba(255, 122, 28, 0.2);
+  transform: translateZ(24px) rotateX(68deg) rotateY(-24deg);
+}
+
+.skill-armillary-ring--2 {
+  inset: 19%;
+  border: 1.15px dashed rgba(244, 239, 230, 0.32);
+  transform: translateZ(18px) rotateX(62deg) rotateY(36deg);
+}
+
+.skill-armillary-ring--3 {
+  inset: 26%;
+  border: 1.15px solid rgba(255, 122, 28, 0.34);
+  transform: translateZ(34px) rotateX(-58deg) rotateY(14deg);
+}
+
+/* Central polar axis */
+
+.skill-armillary-axis {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  bottom: 14%;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 122, 28, 0.45) 35%,
+    rgba(255, 241, 214, 0.7) 50%,
+    rgba(255, 122, 28, 0.45) 65%,
+    transparent 100%
+  );
+  transform: translateX(-50%) translateZ(28px) rotateX(-24deg);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SVG INSTRUMENTATION
+   ========================================================================== */
+
+.skill-3d-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform: translateZ(8px);
+  transform-style: preserve-3d;
+}
+
+/* Counter-rotating reactor apertures */
+
+.skill-astrolabe-spin {
+  transform-origin: 300px 300px;
+  animation: skill-astrolabe-rotate 70s linear infinite;
+}
+
+.skill-astrolabe-spin-reverse {
+  transform-origin: 300px 300px;
+  animation: skill-astrolabe-rotate 48s linear infinite reverse;
+}
+
+@keyframes skill-astrolabe-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   CORE STACK REACTOR SPHERE
+   ========================================================================== */
+
+.skill-astrolabe-sun {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #4a2711 0%,
+    #1c0f08 48%,
+    #070403 100%
+  );
+  border: 1px solid rgba(255, 122, 28, 0.78);
+  box-shadow:
+    -6px -6px 16px rgba(255, 155, 75, 0.16) inset,
+    8px 10px 20px rgba(0, 0, 0, 0.9) inset,
+    0 18px 34px rgba(0, 0, 0, 0.85),
+    0 0 34px rgba(255, 122, 28, 0.36);
+}
+
+.skill-astrolabe-sun--sculpted {
+  background: radial-gradient(
+    circle at 38% 35%,
+    rgba(38, 24, 14, 0.96) 0%,
+    rgba(10, 7, 5, 0.98) 68%,
+    #050302 100%
+  );
+  border: 1.5px solid rgba(255, 122, 28, 0.72);
+  box-shadow:
+    inset 0 0 18px rgba(255, 122, 28, 0.35),
+    0 0 28px rgba(255, 122, 28, 0.35),
+    0 0 56px rgba(255, 122, 28, 0.14);
+}
+
+.skill-3d-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateZ(44px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   PLANETARY DOMAIN HUBS
+   ========================================================================== */
+
+.skill-planet-node {
+  background: linear-gradient(
+    145deg,
+    #17100b 0%,
+    #090604 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ebe4d8;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.82);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.skill-3d-planet {
+  transform: translate(-50%, -50%) translateZ(32px);
+  transform-style: preserve-3d;
+  position: absolute;
+  pointer-events: auto;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.skill-planet-node:hover {
+  border-color: #fff1d6;
+  color: var(--s-accent);
+  transform: translate(-50%, -50%) translateZ(52px) scale(1.06);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.88),
+    0 0 22px rgba(255, 122, 28, 0.45);
+}
+
+.skill-planet-node.is-selected {
+  background: var(--s-accent);
+  border-color: #fff1d6;
+  color: #050302;
+  transform: translate(-50%, -50%) translateZ(48px) scale(1.04);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(255, 122, 28, 0.62);
+}
+
+/* ==========================================================================
+   OUTER TECHNOLOGY SATELLITES
+   ========================================================================== */
+
+.skill-satellite-pill {
+  background: #0d0907;
+  border: 1px solid rgba(255, 122, 28, 0.36);
+  color: #ebe4d8;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.18s ease;
+}
+
+.skill-3d-satellite {
+  transform: translate(-50%, -50%) translateZ(54px);
+  transform-style: preserve-3d;
+  position: absolute;
+  pointer-events: auto;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.skill-satellite-pill:hover,
+.skill-satellite-pill.is-selected {
+  background: #1f1209;
+  border-color: #fff1d6;
+  color: var(--s-accent);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.9),
+    0 0 18px rgba(255, 122, 28, 0.5);
+}
+
+/* ==========================================================================
+   POINTER INTERACTION
+   ========================================================================== */
+
+/* Decorative layers never capture pointer events */
+
+.skill-3d-plane,
+.skill-3d-svg,
+.skill-astrolabe-aura,
+.skill-armillary-ring,
+.skill-armillary-axis {
+  pointer-events: none;
+}
+
+/* Interactive nodes remain accessible */
+
+.skill-3d-planet,
+.skill-3d-satellite {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-astrolabe-spin,
+  .skill-astrolabe-spin-reverse {
+    animation: none;
+  }
+
+  .skill-planet-node,
+  .skill-satellite-pill {
+    transition: none;
+  }
+}
+
+/* Touch devices: no pointer-driven 3D tilt */
+
+@media (hover: none) {
+  .skill-3d-world {
+    will-change: auto;
+  }
+}
+
+/* Smooth bottom dissolve on Manifesto so the 3D sphere never hits a hard edge */
+.manifesto-section {
+  position: relative;
+}
+
+.manifesto-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(6rem, 14vh, 10rem);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 2, 0) 0%,
+    rgba(5, 3, 2, 0.72) 58%,
+    #050302 100%
+  );
+  pointer-events: none;
+  z-index: 3; /* Above the R3F Canvas, below text if needed */
+}
+/* ==========================================================================
+   MANIFESTO -> SKILLS BRIDGE (DEEP GRADUAL DISSOLVE, ZERO HARD SEAM)
+   ========================================================================== */
+
+.ms-bridge {
+  position: relative;
+  width: 100%;
+  height: 22rem;
+  margin-top: -11rem;
+  margin-bottom: -11rem;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Deep, gradual multi-stop dissolve across the bottom 175px of Manifesto and top 175px of Skills */
+.ms-bridge-void {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 2, 0) 0%,
+    rgba(5, 3, 2, 0.28) 18%,
+    rgba(5, 3, 2, 0.68) 34%,
+    #050302 47%,
+    #050302 53%,
+    rgba(5, 3, 2, 0.68) 66%,
+    rgba(5, 3, 2, 0.28) 82%,
+    rgba(5, 3, 2, 0) 100%
+  );
+}
+
+/* Extra-wide radial mask over Manifesto's lower-left 3D wireframe sphere */
+.ms-bridge-sphere-mask {
+  position: absolute;
+  left: -4%;
+  top: 0;
+  width: 68%;
+  height: 75%;
+  background: radial-gradient(
+    ellipse 78% 82% at 34% 64%,
+    #050302 28%,
+    rgba(5, 3, 2, 0.85) 54%,
+    rgba(5, 3, 2, 0.35) 78%,
+    rgba(5, 3, 2, 0) 100%
+  );
+}
+
+/* Soft ambient horizon glow instead of a sharp razor-thin horizontal cut line */
+.ms-bridge-horizon {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 50%,
+    rgba(255, 122, 28, 0.28) 0%,
+    rgba(255, 122, 28, 0.06) 55%,
+    transparent 100%
+  );
+  transform-origin: center;
+}
+
+.ms-bridge-node {
+  position: relative;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  border: 1px dashed rgba(255, 122, 28, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(255, 122, 28, 0.25);
+}
+
+.ms-bridge-node-core {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 9999px;
+  background-color: #fff1d6;
+  box-shadow: 0 0 10px var(--accent, #ff7a1c);
+}
+
+.ms-bridge-track {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  transform: translateX(-50%);
+}
+
+.ms-bridge-beam {
+  width: 100%;
+  height: 100%;
+  transform-origin: top;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 122, 28, 0.7) 50%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   CONTACT SECTION — ARCHITECTURAL FINALE & DISPATCH CONSOLE
+   ========================================================================== */
+
+.contact-section {
+  --c-bg: var(--bg, #050302);
+  --c-text: var(--text, #f4efe6);
+  --c-accent: var(--accent, #ff7a1c);
+  --c-line: rgba(255, 255, 255, 0.06);
+
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  isolation: isolate;
+}
+
+.contact-display {
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  color: #ebe4d8;
+}
+
+.contact-accent-line {
+  display: inline-block;
+  width: clamp(3rem, 7vw, 6rem);
+  height: 1px;
+  background: linear-gradient(90deg, var(--c-accent) 0%, transparent 100%);
+}
+
+.contact-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      48% 56% at 73% 50%,
+      rgba(255, 122, 28, 0.28) 0%,
+      rgba(255, 122, 28, 0.1) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      44% 50% at 18% 76%,
+      rgba(255, 122, 28, 0.18) 0%,
+      rgba(255, 122, 28, 0.05) 52%,
+      transparent 76%
+    ),
+    #050302;
+}
+
+/* Cursor-reactive volumetric spotlight */
+.contact-cursor-spotlight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36rem;
+  height: 36rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 122, 28, 0.22) 0%,
+    rgba(255, 122, 28, 0.07) 42%,
+    transparent 72%
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Masked architectural dot matrix */
+.contact-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(244, 239, 230, 0.28) 1.15px, transparent 1.15px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 72% at 55% 50%,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 60%,
+    transparent 90%
+  );
+  mask-image: radial-gradient(
+    ellipse 78% 72% at 55% 50%,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 60%,
+    transparent 90%
+  );
+}
+
+/* Ghosted monumental watermark */
+.contact-watermark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  font-size: clamp(7rem, 22vw, 23rem);
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  color: rgba(255, 122, 28, 0.065);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 3D Perspective Orbital Cage behind the right-side Dispatch Console */
+.contact-3d-stage {
+  position: absolute;
+  right: 2%;
+  top: 50%;
+  width: min(46rem, 60vw);
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  perspective: 1000px;
+  pointer-events: none;
+}
+
+.contact-3d-cage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.contact-gyro-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.contact-gyro-ring--1 {
+  inset: 12%;
+  border: 1.5px solid rgba(255, 122, 28, 0.52);
+  box-shadow: 0 0 24px rgba(255, 122, 28, 0.18);
+  transform: rotateX(68deg) rotateY(-22deg);
+  animation: contact-gyro-spin-a 42s linear infinite;
+}
+
+.contact-gyro-ring--2 {
+  inset: 20%;
+  border: 1.25px dashed rgba(244, 239, 230, 0.36);
+  transform: rotateX(60deg) rotateY(34deg);
+  animation: contact-gyro-spin-b 56s linear infinite reverse;
+}
+
+.contact-gyro-ring--3 {
+  inset: 28%;
+  border: 1.25px solid rgba(255, 122, 28, 0.42);
+  transform: rotateX(-58deg) rotateY(16deg);
+}
+
+.contact-intent-pulse {
+  position: absolute;
+  inset: 22%;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 241, 214, 0.75);
+  box-shadow: 0 0 34px rgba(255, 122, 28, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes contact-gyro-spin-a {
+  to {
+    transform: rotateX(68deg) rotateY(-22deg) rotateZ(360deg);
+  }
+}
+
+@keyframes contact-gyro-spin-b {
+  to {
+    transform: rotateX(60deg) rotateY(34deg) rotateZ(360deg);
+  }
+}
+
+.contact-orbital-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contact-ring-spin {
+  transform-origin: 1055px 450px;
+  animation: contact-orbit-rotate 90s linear infinite;
+}
+
+@keyframes contact-orbit-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.contact-seam-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rem;
+  background: linear-gradient(180deg, #050302 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.contact-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.contact-grid-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--c-line) 15%,
+    var(--c-line) 85%,
+    transparent 100%
+  );
+}
+
+.contact-grid-v--left {
+  left: 1.5rem;
+}
+
+.contact-grid-v--right {
+  right: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .contact-grid-v--left {
+    left: 9rem;
+  }
+
+  .contact-grid-v--right {
+    right: 5rem;
+  }
+}
+
+.contact-grid-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--c-line) 18%,
+    var(--c-line) 82%,
+    transparent 100%
+  );
+}
+
+.contact-grid-h--top {
+  top: 4.5rem;
+}
+
+.contact-grid-h--bottom {
+  bottom: 3.5rem;
+}
+
+.contact-crosshair {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .contact-crosshair {
+    display: block;
+    position: absolute;
+    top: 4.5rem;
+    right: 5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    transform: translate(50%, -50%);
+  }
+
+  .contact-crosshair::before,
+  .contact-crosshair::after {
+    content: '';
+    position: absolute;
+    background-color: rgba(244, 239, 230, 0.28);
+  }
+
+  .contact-crosshair::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+  }
+
+  .contact-crosshair::after {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+}
+
+.contact-vertical-index {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  z-index: 20;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+/* Semi-transparent glass console so the 3D orbital rings shine through */
+.contact-console {
+  background: linear-gradient(
+    160deg,
+    rgba(16, 11, 8, 0.52) 0%,
+    rgba(8, 6, 4, 0.64) 100%
+  );
+  border: 1px solid rgba(255, 122, 28, 0.38);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.75),
+    0 0 42px rgba(255, 122, 28, 0.14);
+}
+
+
+
+
+/* ==========================================================================
+   JOURNEY — SINGLE VIEWPORT FLIGHT DASHBOARD
+   ========================================================================== */
+
+.journey-section {
+  --j-bg: var(--bg, #050302);
+  --j-text: var(--text, #f4efe6);
+  --j-accent: var(--accent, #ff7a1c);
+  --j-line: rgba(255, 255, 255, 0.06);
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--j-bg);
+  color: var(--j-text);
+}
+
+.journey-section *,
+.journey-section *::before,
+.journey-section *::after {
+  box-sizing: border-box;
+}
+
+.journey-display {
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  color: #ebe4d8;
+}
+
+.journey-accent-line {
+  display: inline-block;
+  width: clamp(2rem, 5vw, 5rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--j-accent),
+    transparent
+  );
+}
+
+/* Atmosphere */
+
+.journey-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      48% 54% at 82% 22%,
+      rgba(255, 122, 28, 0.2),
+      rgba(255, 122, 28, 0.06) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      46% 50% at 14% 84%,
+      rgba(255, 122, 28, 0.14),
+      transparent 72%
+    ),
+    #050302;
+}
+
+.journey-cursor-spotlight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 122, 28, 0.16),
+    rgba(255, 122, 28, 0.04) 42%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.journey-dot-matrix {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(244, 239, 230, 0.2) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  mask-image: radial-gradient(
+    ellipse 76% 70% at 52% 50%,
+    rgba(0, 0, 0, 0.9),
+    rgba(0, 0, 0, 0.35) 60%,
+    transparent 88%
+  );
+}
+
+/* Grid */
+
+.journey-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.journey-grid-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--j-line) 15%,
+    var(--j-line) 85%,
+    transparent
+  );
+}
+
+.journey-grid-v--left {
+  left: 1.5rem;
+}
+
+.journey-grid-v--right {
+  right: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .journey-grid-v--left {
+    left: 5rem;
+  }
+
+  .journey-grid-v--right {
+    right: 5rem;
+  }
+}
+
+.journey-grid-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--j-line) 18%,
+    var(--j-line) 82%,
+    transparent
+  );
+}
+
+.journey-grid-h--top {
+  top: 3rem;
+}
+
+.journey-grid-h--bottom {
+  bottom: 2.5rem;
+}
+
+.journey-crosshair {
+  display: none;
+}
+
+/* SVG flight system */
+
+.journey-flight-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.journey-particle-trail {
+  pointer-events: none;
+  filter: drop-shadow(
+    0 0 3px rgba(255, 122, 28, 0.7)
+  );
+}
+
+.journey-interceptor {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.journey-engine-glow {
+  transform-origin: center;
+  animation: journey-engine-pulse 0.8s ease-in-out infinite alternate;
+}
+
+.journey-plasma-flame {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: journey-plasma-flicker 0.16s ease-in-out infinite alternate;
+  filter: drop-shadow(
+    0 0 4px rgba(255, 122, 28, 0.9)
+  );
+}
+
+.journey-plasma-flame--secondary {
+  animation-delay: 0.09s;
+}
+
+.journey-navigation-lights {
+  animation: journey-nav-blink 1.8s ease-in-out infinite;
+}
+
+.journey-nose-light {
+  filter: drop-shadow(0 0 4px #fff1d6);
+}
+
+@keyframes journey-engine-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes journey-plasma-flicker {
+  from {
+    opacity: 0.55;
+    transform: scaleX(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1.15);
+  }
+}
+
+@keyframes journey-nav-blink {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Main viewport composition */
+
+.journey-content {
+  position: relative;
+  z-index: 10;
+  width: min(100% - 11rem, 1440px);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  padding-block: clamp(2.8rem, 5.5vh, 4.5rem)
+    clamp(2rem, 4vh, 3rem);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+
+.journey-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(1rem, 2.5vh, 1.8rem);
+}
+
+.journey-heading {
+  font-size: clamp(2.5rem, 5vw, 4.7rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.journey-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.journey-vector-lock {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(255, 122, 28, 0.3);
+  border-radius: 0.7rem;
+  background: rgba(11, 8, 6, 0.82);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.journey-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--j-accent);
+  box-shadow: 0 0 9px var(--j-accent);
+  animation: journey-nav-blink 1.4s infinite;
+}
+
+.journey-contact-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.7rem;
+  background: rgba(11, 8, 6, 0.75);
+  color: #ebe4d8;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+
+.journey-contact-button span:last-child {
+  color: var(--j-accent);
+}
+
+.journey-contact-button:hover {
+  border-color: var(--j-accent);
+}
+
+/* Compact filter bar */
+
+.journey-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(0.85rem, 2vh, 1.35rem);
+}
+
+.journey-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.journey-filter {
+  padding: 0.42rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.45rem;
+  background: rgba(11, 8, 6, 0.7);
+  color: rgba(244, 239, 230, 0.55);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.journey-filter:hover {
+  color: #fff1d6;
+  border-color: rgba(255, 122, 28, 0.5);
+}
+
+.journey-filter.is-active {
+  color: #050302;
+  background: var(--j-accent);
+  border-color: #fff1d6;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(255, 122, 28, 0.2);
+}
+
+.journey-instruction {
+  color: rgba(244, 239, 230, 0.4);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+/* Flight bays */
+
+.journey-bays {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.journey-bays-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  height: 100%;
+  min-height: 0;
+}
+
+.journey-single-bay {
+  width: min(100%, 850px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.journey-bay {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.journey-bay-heading {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10px;
+}
+
+.journey-bay-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--j-accent);
+  box-shadow: 0 0 9px var(--j-accent);
+}
+
+.journey-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+}
+
+/* Collapsed node */
+
+.journey-entry {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    145deg,
+    rgba(17, 12, 9, 0.8),
+    rgba(8, 6, 4, 0.82)
+  );
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.journey-entry:hover,
+.journey-entry.is-targeted {
+  border-color: rgba(255, 122, 28, 0.42);
+  background: linear-gradient(
+    145deg,
+    rgba(25, 16, 10, 0.9),
+    rgba(11, 8, 6, 0.9)
+  );
+}
+
+.journey-entry.is-expanded {
+  border-color: rgba(255, 122, 28, 0.7);
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(255, 122, 28, 0.1);
+}
+
+.journey-entry-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journey-entry-node {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 122, 28, 0.6);
+  border-radius: 50%;
+  background: #0b0806;
+  transition: all 180ms ease;
+}
+
+.journey-entry-node.is-active,
+.journey-entry-node.is-latest {
+  background: var(--j-accent);
+  border-color: #fff1d6;
+  box-shadow: 0 0 9px rgba(255, 122, 28, 0.75);
+}
+
+.journey-entry-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.journey-entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: rgba(244, 239, 230, 0.48);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.journey-entry-badge {
+  overflow: hidden;
+  max-width: 50%;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid rgba(255, 122, 28, 0.28);
+  border-radius: 0.25rem;
+  color: var(--j-accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journey-entry-title {
+  overflow: hidden;
+  color: #ebe4d8;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.journey-entry:hover .journey-entry-title,
+.journey-entry.is-expanded .journey-entry-title {
+  color: var(--j-accent);
+}
+
+.journey-entry-org {
+  overflow: hidden;
+  color: rgba(244, 239, 230, 0.48);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journey-entry-toggle {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  color: var(--j-accent);
+  font-size: 15px;
+  transition: all 180ms ease;
+}
+
+.journey-entry.is-expanded .journey-entry-toggle {
+  color: #050302;
+  background: var(--j-accent);
+  border-color: var(--j-accent);
+}
+
+/* Details appear only after clicking */
+
+.journey-entry-details {
+  padding: 0 0.9rem 0.8rem 2rem;
+  animation: journey-details-in 180ms ease both;
+}
+
+.journey-entry-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-entry-bullets li {
+  position: relative;
+  padding-left: 0.8rem;
+  color: rgba(244, 239, 230, 0.66);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.journey-entry-bullets li::before {
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--j-accent);
+  content: '';
+}
+
+.journey-entry-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.journey-entry-tech span {
+  padding: 0.2rem 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.25rem;
+  background: rgba(5, 3, 2, 0.6);
+  color: rgba(244, 239, 230, 0.6);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+}
+
+@keyframes journey-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer */
+
+.journey-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.8rem;
+  margin-top: auto;
+  color: rgba(244, 239, 230, 0.42);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+/* Desktop refinements */
+
+@media (min-width: 1024px) {
+  .journey-crosshair {
+    display: block;
+    position: absolute;
+    top: 3rem;
+    right: 5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    transform: translate(50%, -50%);
+  }
+
+  .journey-crosshair::before,
+  .journey-crosshair::after {
+    position: absolute;
+    background: rgba(244, 239, 230, 0.28);
+    content: '';
+  }
+
+  .journey-crosshair::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+  }
+
+  .journey-crosshair::after {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+}
+
+/* Short landscape screens */
+
+@media (max-height: 760px) and (min-width: 769px) {
+  .journey-content {
+    padding-top: 2.8rem;
+    padding-bottom: 1.7rem;
+  }
+
+  .journey-header {
+    margin-bottom: 0.8rem;
+  }
+
+  .journey-heading {
+    font-size: clamp(2.3rem, 4.5vw, 3.7rem);
+  }
+
+  .journey-toolbar {
+    margin-bottom: 0.65rem;
+  }
+
+  .journey-entry-list {
+    gap: 0.4rem;
+  }
+
+  .journey-entry-trigger {
+    padding-block: 0.55rem;
+  }
+
+  .journey-footer {
+    padding-top: 0.5rem;
+  }
+}
+
+/* Tablet and smaller landscape */
+
+@media (max-width: 1023px) {
+  .journey-content {
+    width: calc(100% - 5rem);
+  }
+
+  .journey-header {
+    gap: 1rem;
+  }
+
+  .journey-vector-lock {
+    font-size: 8px;
+  }
+
+  .journey-bays-grid {
+    gap: 1rem;
+  }
+}
+
+/* Compact screens */
+
+@media (max-width: 768px) {
+  .journey-content {
+    width: calc(100% - 2.5rem);
+    padding-top: 3.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .journey-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .journey-heading {
+    font-size: clamp(2.3rem, 8vw, 3.4rem);
+  }
+
+  .journey-header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .journey-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .journey-bays {
+    overflow: hidden;
+  }
+
+  .journey-bays-grid {
+    grid-template-columns: 1fr;
+    overflow: hidden;
+  }
+
+  .journey-bays-grid .journey-bay:nth-child(2) {
+    display: none;
+  }
+
+  .journey-entry-list {
+    gap: 0.4rem;
+  }
+
+  .journey-entry-trigger {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .journey-entry-details {
+    padding-left: 1.6rem;
+  }
+
+  .journey-instruction {
+    font-size: 8px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-engine-glow,
+  .journey-plasma-flame,
+  .journey-navigation-lights,
+  .journey-live-dot {
+    animation: none !important;
+  }
+
+  .journey-entry-details {
+    animation: none;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   CONTINUITY PATCH — paste at the VERY END of your main CSS file.
+   Later rules win, so nothing above needs deleting yet. Once you're happy,
+   you can remove the old rules this patch disables.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. ONE BASE COLOR  (#050302 everywhere: page, hero, sections)
+   -------------------------------------------------------------------------- */
+
+html[data-theme="amber"],
+:root {
+  --color-ink: #050302;
+}
+
+html,
+body {
+  background: #050302;
+}
+
+.monolith-hero {
+  background: transparent;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. SINGLE CONTINUOUS LIGHT SOURCE
+   The fixed .ambient-glow becomes the only background light.
+   Position/strength are CSS variables, so they can animate smoothly.
+   -------------------------------------------------------------------------- */
+
+@property --glow-x { syntax: '<percentage>'; inherits: true; initial-value: 75%; }
+@property --glow-y { syntax: '<percentage>'; inherits: true; initial-value: 80%; }
+@property --glow-a { syntax: '<number>';     inherits: true; initial-value: 0.1; }
+
+.ambient-glow {
+  background:
+    radial-gradient(
+      ellipse 60% 55% at var(--glow-x) var(--glow-y),
+      color-mix(in srgb, var(--color-accent) calc(var(--glow-a) * 100%), transparent) 0%,
+      color-mix(in srgb, var(--color-accent) calc(var(--glow-a) * 35%), transparent) 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 45% 45% at calc(100% - var(--glow-x)) calc(100% - var(--glow-y)),
+      color-mix(in srgb, var(--color-accent) calc(var(--glow-a) * 45%), transparent) 0%,
+      transparent 70%
+    );
+  transition: --glow-x 1.6s ease, --glow-y 1.6s ease, --glow-a 1.6s ease;
+}
+
+/* Soft vignette so content pops and edges stay dark */
+.ambient-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Where the light sits for each section (set by the tiny JS snippet below) */
+html[data-section="s0"] { --glow-x: 75%; --glow-y: 80%; --glow-a: 0.10; } /* hero      */
+html[data-section="s1"] { --glow-x: 85%; --glow-y: 20%; --glow-a: 0.16; } /* manifesto */
+html[data-section="s2"] { --glow-x: 70%; --glow-y: 50%; --glow-a: 0.14; } /* skills    */
+html[data-section="s3"] { --glow-x: 50%; --glow-y: 60%; --glow-a: 0.16; } /* projects  */
+html[data-section="s4"] { --glow-x: 20%; --glow-y: 40%; --glow-a: 0.10; } /* about     */
+html[data-section="s5"] { --glow-x: 15%; --glow-y: 85%; --glow-a: 0.14; } /* journey   */
+html[data-section="s6"] { --glow-x: 60%; --glow-y: 100%; --glow-a: 0.20; } /* contact  */
+
+/* Make sure sections paint ABOVE the fixed glow layer */
+main > section {
+  position: relative;
+  z-index: 1;
+}
+
+/* All sections become transparent: only the shared layer paints the background */
+.manifesto-section,
+.skills-section,
+.contact-section,
+.journey-section {
+  background: transparent !important;
+}
+
+.manifesto-bg-wrap {
+  background: transparent;
+}
+
+.manifesto-bg-fallback {
+  background:
+    radial-gradient(45% 50% at 88% 12%, rgba(255, 118, 34, 0.12), transparent 65%);
+}
+
+/* Per-section scenes are replaced by the shared light */
+.skills-atmosphere,
+.contact-atmosphere,
+.journey-atmosphere {
+  background: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. HERO PHOTO DISSOLVES INTO THE PAGE (no hard bottom edge)
+   The image and its dark overlay fade to transparent, revealing the shared
+   background + glow underneath.
+   -------------------------------------------------------------------------- */
+
+.monolith-hero__background,
+.monolith-hero__overlay {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+}
+
+
+/* --------------------------------------------------------------------------
+   4. REMOVE THE SEAM WORKAROUNDS
+   -------------------------------------------------------------------------- */
+
+.section-bridge,
+.ms-bridge,
+.skills-seam-top,
+.skills-seam-bottom,
+.contact-seam-top {
+  display: none !important;
+}
+
+.manifesto-section::after {
+  display: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. REMOVE THE GRIDS / DOT PATTERNS (film grain stays)
+   -------------------------------------------------------------------------- */
+
+.ambient-pattern,
+.contact-dot-matrix,
+.journey-dot-matrix {
+  display: none !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. REMOVE BOXY HAIRLINES + CROSSHAIRS
+   (this hides the horizontal AND vertical blueprint lines in every section;
+    your left rail already does the "structure" job)
+   -------------------------------------------------------------------------- */
+
+.manifesto-grid-overlay,
+.skills-grid-overlay,
+.contact-grid-overlay,
+.journey-grid-overlay,
+.manifesto-crosshair,
+.skills-crosshair,
+.contact-crosshair,
+.journey-crosshair {
+  display: none !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   7. UNCLIP THE TIMELINE (curve/glow can bleed past the section edge)
+   -------------------------------------------------------------------------- */
+
+.journey-section {
+  overflow: clip;
+  overflow-clip-margin: 6rem;
+}
+
+
+/* ==========================================================================
+   TINY JS SNIPPET (put in App.jsx / main.jsx, e.g. inside a useEffect)
+   It just tells CSS which section is on screen; CSS does the smooth glow move.
+
+   useEffect(() => {
+     const sections = document.querySelectorAll('main > section');
+     const io = new IntersectionObserver((entries) => {
+       entries.forEach((e) => {
+         if (e.isIntersecting) {
+           const i = [...sections].indexOf(e.target);
+           document.documentElement.dataset.section = 's' + i;
+         }
+       });
+     }, { threshold: 0.5 });
+     sections.forEach((s) => io.observe(s));
+     return () => io.disconnect();
+   }, []);
+
+   Section order assumed: s0 hero, s1 manifesto, s2 skills, s3 projects,
+   s4 about, s5 journey, s6 contact. Change the html[data-section] rules
+   above if your order differs.
+   ========================================================================== */
+
+  .manifesto-bg-wrap {
+  inset: 0 0 -20vh 0;   /* top stays at the section edge, only bleeds down into Skills */
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%, transparent 4%,
+    #000 24%, #000 76%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%, transparent 4%,
+    #000 24%, #000 76%,
+    transparent 100%
+  );
+}
+
+.skills-section {
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+/* Let the section grow if content needs it; keep at least one screen */
+.journey-section {
+  height: auto;
+  min-height: 100svh;
+}
+
+.journey-content {
+  height: auto;
+  min-height: 100svh;
+  padding-top: clamp(5rem, 10vh, 6rem);   /* clears the fixed nav */
+}
+
+@media (max-height: 760px) and (min-width: 769px) {
+  .journey-content { padding-top: 4.75rem; }
+}
+
+/* Spotlight fix: it was offset by half the section, and is now hidden until the cursor moves */
+.journey-cursor-spotlight {
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* ==========================================================================
+   ORBIT FIELD (Saturn close-up) — REPLACES the previous orbit-field block.
+   Delete the old ".orbit-field / .orbit-cluster / .orbit-ringlet ..." rules from
+   your stylesheet, then paste this at the END of the file.
+   ========================================================================== */
+
+.orbit-field {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.6s ease, visibility 0s linear 1.6s;
+
+  /* Calm the edges: keep rings away from the nav and footer, soften the corners */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.orbit-field.is-on {
+  opacity: var(--orbit-strength, 0.4);
+  visibility: visible;
+  transition: opacity 1.6s ease, visibility 0s;
+}
+
+/* The pose box: positioned at the screen centre, glides between sections */
+.orbit-pose {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130vw;
+  aspect-ratio: 2400 / 1500;
+  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.orbit-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Very slow rotation around the planet, so the arcs feel alive but never distract */
+.orbit-canvas--drift {
+  animation: orbit-sway 420s ease-in-out infinite alternate;
+}
+
+.orbit-field:not(.is-on) .orbit-canvas--drift {
+  animation-play-state: paused;
+}
+
+@keyframes orbit-sway {
+  from { transform: rotate(-1.6deg); }
+  to   { transform: rotate(1.6deg); }
+}
+
+/* Keep phones light */
+@media (max-width: 767px) {
+  .orbit-field {
+    display: none;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   CONTACT: hide the old decorations the new rings replace.
+   (Delete this block if you want to keep any of them.)
+   -------------------------------------------------------------------------- */
+
+.contact-orbital-backdrop,
+.contact-watermark,
+.contact-3d-stage {
+  display: none !important;
+}
+
+.orbit-field {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to right, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.5) 38%, #000 78%);
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to right, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.5) 38%, #000 78%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.journey-entry {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: linear-gradient(145deg, rgba(17, 12, 9, 0.9), rgba(8, 6, 4, 0.92));
 }

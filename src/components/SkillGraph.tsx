@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+
+import { useState, useMemo, useRef, useEffect, memo } from 'react';
+import gsap from 'gsap';
 import {
   TECH_BRANCHES,
   CENTER_NODE,
   ALL_TECHNOLOGIES,
-  VB_W,
-  VB_H,
   type TechnologyItem,
   type TechCategoryId,
 } from '../data/technologies';
@@ -13,740 +13,948 @@ import { triggerOpenProject } from '../utils/events';
 import { playHoverSound, playSelectSound } from '../utils/audio';
 import { TechIcon } from './TechIcons';
 
-// Helper to generate smooth cubic bezier paths for SVG wiring
-function getPath(x1: number, y1: number, x2: number, y2: number) {
-  if (Math.abs(x1 - x2) < 0.1) {
-    return `M ${x1} ${y1} L ${x2} ${y2}`;
-  }
-  const midY = (y1 + y2) / 2;
-  return `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+const VIEWBOX = 600;
+const ORBIT_CENTER = 300;
+const ORBIT_RADIUS = 160;
+const OUTER_ARC_RADIUS = 294;
+const DIAL_RADIUS = 276;
+const HUB_ANGLES_DEG = [-125, -55, 0, 55, 125, 180];
+
+const MemoTechIcon = memo(TechIcon);
+
+const DIAL_TICKS = Array.from({ length: 72 }, (_, i) => {
+  const deg = i * 5;
+  const rad = (deg * Math.PI) / 180;
+  const isMajor = deg % 30 === 0;
+  const isCardinal = deg % 90 === 0;
+  const r1 = isCardinal ? 263 : isMajor ? 268 : 271;
+  const r2 = DIAL_RADIUS;
+
+  return {
+    deg,
+    isMajor,
+    isCardinal,
+    x1: ORBIT_CENTER + r1 * Math.cos(rad),
+    y1: ORBIT_CENTER + r1 * Math.sin(rad),
+    x2: ORBIT_CENTER + r2 * Math.cos(rad),
+    y2: ORBIT_CENTER + r2 * Math.sin(rad),
+    labelX: ORBIT_CENTER + 289 * Math.cos(rad),
+    labelY: ORBIT_CENTER + 289 * Math.sin(rad),
+  };
+});
+
+function polarToCartesian(
+  cx: number,
+  cy: number,
+  r: number,
+  angleDeg: number,
+) {
+  const rad = (angleDeg * Math.PI) / 180;
+
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function getCurvedTether(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+) {
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const cx = mx - dy * 0.12;
+  const cy = my + dx * 0.12;
+
+  return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
 }
 
 export function SkillGraph() {
-  const { ready } = useDeviceCapability();
-  const [activeGroup, setActiveGroup] = useState<TechCategoryId | null>(null);
-  const [hoveredTech, setHoveredTech] = useState<TechnologyItem | null>(null);
-  const [pinnedTech, setPinnedTech] = useState<TechnologyItem | null>(null);
-  const [mobileSelectedTech, setMobileSelectedTech] = useState<TechnologyItem | null>(null);
-  const [mobileExpandedBranch, setMobileExpandedBranch] = useState<TechCategoryId | null>(null);
+  const { ready, prefersReducedMotion } = useDeviceCapability();
 
-  // Active technology displayed in contextual popover
-  const activeTech = hoveredTech || pinnedTech;
+  const [selectedBranchId, setSelectedBranchId] =
+    useState<TechCategoryId>(TECH_BRANCHES[0].id);
 
-  const leaveTimeoutRef = useRef<number | null>(null);
+  const [selectedTechId, setSelectedTechId] =
+    useState<string>(TECH_BRANCHES[0].technologies[0].id);
 
-  const clearLeaveTimeout = () => {
-    if (leaveTimeoutRef.current !== null) {
-      window.clearTimeout(leaveTimeoutRef.current);
-      leaveTimeoutRef.current = null;
-    }
-  };
+  const stage3DRef = useRef<HTMLDivElement | null>(null);
+  const world3DRef = useRef<HTMLDivElement | null>(null);
+  const lastHoverSoundRef = useRef<number>(0);
 
-  const handleNodeMouseEnter = (tech: TechnologyItem, branchId: TechCategoryId) => {
-    clearLeaveTimeout();
-    setHoveredTech(tech);
-    setActiveGroup(branchId);
+  const triggerSafeHoverSound = () => {
+    const now = performance.now();
+
+    if (now - lastHoverSoundRef.current < 85) return;
+
+    lastHoverSoundRef.current = now;
     playHoverSound();
   };
 
-  const handleNodeMouseLeave = () => {
-    clearLeaveTimeout();
-    leaveTimeoutRef.current = window.setTimeout(() => {
-      setHoveredTech(null);
-    }, 260);
+  const activeBranch = useMemo(
+    () =>
+      TECH_BRANCHES.find((b) => b.id === selectedBranchId) ??
+      TECH_BRANCHES[0],
+    [selectedBranchId],
+  );
+
+  const activeTech: TechnologyItem = useMemo(
+    () =>
+      activeBranch.technologies.find(
+        (t) => t.id === selectedTechId,
+      ) ?? activeBranch.technologies[0],
+    [activeBranch, selectedTechId],
+  );
+
+  const activeBranchIdx = useMemo(
+    () =>
+      Math.max(
+        0,
+        TECH_BRANCHES.findIndex((b) => b.id === activeBranch.id),
+      ),
+    [activeBranch.id],
+  );
+
+  const activeHubAngle = HUB_ANGLES_DEG[activeBranchIdx];
+
+  const activeHubPos = useMemo(
+    () =>
+      polarToCartesian(
+        ORBIT_CENTER,
+        ORBIT_CENTER,
+        ORBIT_RADIUS,
+        activeHubAngle,
+      ),
+    [activeHubAngle],
+  );
+
+  // Satellites use a wider angular spread to reduce overlapping hit areas.
+  const activeSatellites = useMemo(() => {
+    const techs = activeBranch.technologies;
+    const count = techs.length;
+
+    const baseStepDeg = count >= 7 ? 24 : count >= 5 ? 27 : 30;
+    const totalSpan = Math.min(165, (count - 1) * baseStepDeg);
+    const startAngle = activeHubAngle - totalSpan / 2;
+
+    return techs.map((tech, idx) => {
+      const rawAngle =
+        count === 1
+          ? activeHubAngle
+          : startAngle + (totalSpan / (count - 1)) * idx;
+
+      // Extra spread near bottom (90 deg) where pills sit side-by-side horizontally
+      const rad = (rawAngle * Math.PI) / 180;
+      const bottomProximity = Math.max(0, Math.sin(rad));
+      const offsetFromHub = rawAngle - activeHubAngle;
+      const angle = activeHubAngle + offsetFromHub * (1 + bottomProximity * 0.22);
+
+      const pos = polarToCartesian(
+        ORBIT_CENTER,
+        ORBIT_CENTER,
+        OUTER_ARC_RADIUS,
+        angle,
+      );
+
+      return {
+        tech,
+        x: pos.x,
+        y: pos.y,
+        angle: Math.round(((angle % 360) + 360) % 360),
+        hubX: activeHubPos.x,
+        hubY: activeHubPos.y,
+        pathD: getCurvedTether(
+          activeHubPos.x,
+          activeHubPos.y,
+          pos.x,
+          pos.y,
+        ),
+      };
+    });
+  }, [activeBranch, activeHubAngle, activeHubPos]);
+
+  // Ambient constellation micro-stars for inactive branches.
+  const inactiveConstellations = useMemo(() => {
+    return TECH_BRANCHES.map((branch, bIdx) => {
+      if (branch.id === activeBranch.id) return null;
+
+      const hubAngle = HUB_ANGLES_DEG[bIdx];
+
+      const hubPos = polarToCartesian(
+        ORBIT_CENTER,
+        ORBIT_CENTER,
+        ORBIT_RADIUS,
+        hubAngle,
+      );
+
+      const count = branch.technologies.length;
+      const spread = Math.min(110, (count - 1) * 22);
+      const start = hubAngle - spread / 2;
+
+      const moons = branch.technologies.map((tech, tIdx) => {
+        const angle =
+          count === 1
+            ? hubAngle
+            : start + (spread / (count - 1)) * tIdx;
+
+        const pos = polarToCartesian(
+          hubPos.x,
+          hubPos.y,
+          35,
+          angle,
+        );
+
+        return {
+          id: tech.id,
+          x: pos.x,
+          y: pos.y,
+        };
+      });
+
+      return {
+        branchId: branch.id,
+        hubPos,
+        moons,
+      };
+    }).filter(Boolean);
+  }, [activeBranch.id]);
+
+  const activeSatelliteEntry = useMemo(
+    () =>
+      activeSatellites.find(
+        (s) => s.tech.id === activeTech.id,
+      ) ?? activeSatellites[0],
+    [activeSatellites, activeTech.id],
+  );
+
+  const activateBranch = (
+    branchId: TechCategoryId,
+    isClick = false,
+  ) => {
+    if (branchId === selectedBranchId) {
+      if (isClick) playSelectSound();
+      return;
+    }
+
+    if (isClick) playSelectSound();
+    else triggerSafeHoverSound();
+
+    setSelectedBranchId(branchId);
+
+    const nextBranch = TECH_BRANCHES.find(
+      (b) => b.id === branchId,
+    );
+
+    if (nextBranch && nextBranch.technologies.length > 0) {
+      setSelectedTechId(nextBranch.technologies[0].id);
+    }
   };
 
-  const handleCardMouseEnter = () => {
-    clearLeaveTimeout();
+  const activateTech = (
+    tech: TechnologyItem,
+    isClick = false,
+  ) => {
+    if (
+      tech.id === selectedTechId &&
+      tech.category === selectedBranchId
+    ) {
+      if (isClick) playSelectSound();
+      return;
+    }
+
+    if (isClick) playSelectSound();
+    else triggerSafeHoverSound();
+
+    setSelectedBranchId(tech.category);
+    setSelectedTechId(tech.id);
   };
 
-  const handleCardMouseLeave = () => {
-    clearLeaveTimeout();
-    leaveTimeoutRef.current = window.setTimeout(() => {
-      setHoveredTech(null);
-    }, 200);
-  };
-
+  // Unified 3D world tilt with reduced movement for stable pointer targeting.
   useEffect(() => {
-    return () => clearLeaveTimeout();
-  }, []);
+    if (
+      !ready ||
+      prefersReducedMotion ||
+      !stage3DRef.current ||
+      !world3DRef.current
+    ) {
+      return;
+    }
+
+    const stage = stage3DRef.current;
+    const world = world3DRef.current;
+
+    const rotXTo = gsap.quickTo(world, 'rotationX', {
+      duration: 0.75,
+      ease: 'power3.out',
+    });
+
+    const rotYTo = gsap.quickTo(world, 'rotationY', {
+      duration: 0.75,
+      ease: 'power3.out',
+    });
+
+    gsap.set(world, {
+      rotationX: 0,
+      rotationY: 0,
+      force3D: true,
+    });
+
+    let rafId: number | null = null;
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (
+        (e.pointerType !== 'mouse' && e.pointerType !== 'pen') ||
+        rafId !== null
+      ) {
+        return;
+      }
+
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+
+        const rect = stage.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) return;
+
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+
+        rotXTo(-ny * 2);
+        rotYTo(nx * 2);
+      });
+    };
+
+    const onPointerLeave = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      rotXTo(12);
+      rotYTo(-6);
+    };
+
+    stage.addEventListener('pointermove', onPointerMove, {
+      passive: true,
+    });
+
+    stage.addEventListener('pointerleave', onPointerLeave);
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerleave', onPointerLeave);
+
+      gsap.killTweensOf(world);
+      gsap.set(world, { clearProps: 'transform' });
+    };
+  }, [ready, prefersReducedMotion]);
 
   if (!ready) return null;
 
-  // Intelligently compute popover position in empty space (on top or to the side)
-  const getSmartPopoverStyle = (tech: TechnologyItem): React.CSSProperties => {
-    // 1. Bottom sector nodes -> Appear ON TOP in the empty space above
-    if (tech.y >= 460) {
-      const bottomPercent = ((VB_H - tech.y + 22) / VB_H) * 100;
-      const leftPercent = Math.min(Math.max((tech.x / VB_W) * 100, 15), 85);
-      return {
-        bottom: `${bottomPercent}%`,
-        left: `${leftPercent}%`,
-        transform: 'translateX(-50%)',
-      };
-    }
-
-    // 2. Top sector nodes -> Appear ON BOTTOM in the empty space below
-    if (tech.y <= 160) {
-      const topPercent = ((tech.y + 24) / VB_H) * 100;
-      const leftPercent = Math.min(Math.max((tech.x / VB_W) * 100, 15), 85);
-      return {
-        top: `${topPercent}%`,
-        left: `${leftPercent}%`,
-        transform: 'translateX(-50%)',
-      };
-    }
-
-    // 3. Far-left nodes -> Appear to the RIGHT in the empty space toward the center
-    if (tech.x <= 280) {
-      const leftPercent = ((tech.x + 36) / VB_W) * 100;
-      const topPercent = Math.min(Math.max(((tech.y - 35) / VB_H) * 100, 6), 70);
-      return {
-        left: `${leftPercent}%`,
-        top: `${topPercent}%`,
-      };
-    }
-
-    // 4. Far-right nodes -> Appear to the LEFT in the empty space toward the center
-    if (tech.x >= 920) {
-      const rightPercent = ((VB_W - tech.x + 36) / VB_W) * 100;
-      const topPercent = Math.min(Math.max(((tech.y - 35) / VB_H) * 100, 6), 70);
-      return {
-        right: `${rightPercent}%`,
-        top: `${topPercent}%`,
-      };
-    }
-
-    // 5. Mid-left inner nodes (CSS, Express, Firebase Storage) -> Appear to the top or right
-    if (tech.x < 600) {
-      const leftPercent = ((tech.x + 28) / VB_W) * 100;
-      const topPercent = Math.min(Math.max(((tech.y - 45) / VB_H) * 100, 6), 70);
-      return {
-        left: `${leftPercent}%`,
-        top: `${topPercent}%`,
-      };
-    }
-
-    // 6. Mid-right inner nodes (Rust, AI Dev Tools, VS Code, R) -> Appear to the left or top
-    const rightPercent = ((VB_W - tech.x + 28) / VB_W) * 100;
-    const topPercent = Math.min(Math.max(((tech.y - 45) / VB_H) * 100, 6), 70);
-    return {
-      right: `${rightPercent}%`,
-      top: `${topPercent}%`,
-    };
-  };
-
   return (
-    <div className="w-full">
-      {/* DESKTOP VIEW (>= lg): One Big Tree with Smart Popovers in Empty Space */}
-      <div
-        className="hidden lg:block relative w-full rounded-2xl border border-line bg-panel/30 backdrop-blur-sm p-4 overflow-hidden shadow-2xl"
-        onMouseLeave={() => {
-          if (!pinnedTech) {
-            setActiveGroup(null);
-          }
-          handleNodeMouseLeave();
-        }}
-      >
-        {/* Ambient Technical Dot Grid */}
+    <div className="w-full max-w-[1340px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-center min-h-0">
+
+      {/* LEFT COLUMN: DOMAIN TABS, SKILL MATRIX & SPEC HUD */}
+
+      <div className="lg:col-span-5 flex flex-col justify-between gap-3 min-w-0 lg:h-[436px]">
+
+        {/* Domain Selector */}
+
         <div
-          className="absolute inset-0 opacity-[0.035] pointer-events-none"
-          style={{
-            backgroundImage: `radial-gradient(var(--color-accent) 1px, transparent 1px)`,
-            backgroundSize: '24px 24px',
-          }}
-        />
-
-        {/* Top CAD Bar */}
-        <div className="relative flex items-center justify-between pb-2 border-b border-line/60 font-mono text-xs select-none">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_var(--color-accent)]" />
-            <span className="text-text font-bold tracking-wider">
-              SYS_MAP // ONE COMPREHENSIVE TECHNOLOGY TREE
-            </span>
-            <span className="text-text-dim text-[11px] hidden sm:inline">
-              | 6 BRANCHES • {ALL_TECHNOLOGIES.length} NODES
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-[11px] text-text-dim">
-            <span>[ HOVER TO INSPECT • CLICK TO PIN ]</span>
-            {pinnedTech && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPinnedTech(null);
-                  setActiveGroup(null);
-                }}
-                className="text-accent hover:underline cursor-pointer font-semibold"
-              >
-                UNPIN [✕]
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Constellation Canvas: All 6 Branches Visible Simultaneously */}
-        <div className="relative w-full aspect-[1200/680] my-2 select-none">
-          {/* SVG layer: Wiring lines with preserveAspectRatio="none" to guarantee 100% alignment */}
-          <svg
-            viewBox={`0 0 ${VB_W} ${VB_H}`}
-            preserveAspectRatio="none"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-          >
-            <defs>
-              <filter
-                id="branchGlow"
-                filterUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width={VB_W}
-                height={VB_H}
-              >
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-              <style>{`
-                @keyframes branchPulseFlow {
-                  0% {
-                    stroke-dashoffset: 28;
-                    opacity: 0.45;
-                  }
-                  50% {
-                    opacity: 1;
-                  }
-                  100% {
-                    stroke-dashoffset: 0;
-                    opacity: 0.45;
-                  }
-                }
-                @keyframes branchBreathe {
-                  0%, 100% {
-                    stroke-width: 1.8px;
-                  }
-                  50% {
-                    stroke-width: 2.8px;
-                  }
-                }
-                .branch-pulse-active {
-                  animation: branchBreathe 2s ease-in-out infinite, branchPulseFlow 1.4s linear infinite;
-                }
-              `}</style>
-            </defs>
-
-            {/* Backbone Lines: Center Core to the 6 Symmetrical Hubs */}
-            {TECH_BRANCHES.map((b) => {
-              const isSelected = activeGroup === b.id;
-              const isDimmed = activeGroup !== null && !isSelected;
-
-              return (
-                <g key={`core-path-${b.id}`}>
-                  <path
-                    d={getPath(CENTER_NODE.x, CENTER_NODE.y, b.x, b.y)}
-                    fill="none"
-                    stroke={isSelected ? 'var(--color-accent)' : 'var(--color-line-strong)'}
-                    strokeWidth={isSelected ? 1.8 : 1}
-                    strokeDasharray={isSelected ? 'none' : '4 4'}
-                    className="transition-all duration-300"
-                    opacity={isSelected ? 0.95 : isDimmed ? 0.08 : 0.28}
-                  />
-
-                  {isSelected && (
-                    <path
-                      d={getPath(CENTER_NODE.x, CENTER_NODE.y, b.x, b.y)}
-                      fill="none"
-                      stroke="var(--color-accent)"
-                      strokeWidth={2.4}
-                      strokeDasharray="8 12"
-                      strokeLinecap="round"
-                      filter="url(#branchGlow)"
-                      className="branch-pulse-active"
-                    />
-                  )}
-                </g>
-              );
-            })}
-
-            {/* Sub-node Connecting Lines: Hubs to Technology Nodes */}
-            {TECH_BRANCHES.map((b) => {
-              const isBranchSelected = activeGroup === b.id;
-              const isDimmed = activeGroup !== null && !isBranchSelected;
-
-              return (
-                <g key={`sub-paths-${b.id}`}>
-                  {b.technologies.map((tech) => {
-                    const isTechActive = activeTech?.id === tech.id;
-
-                    return (
-                      <g key={`path-${tech.id}`}>
-                        <path
-                          d={getPath(b.x, b.y, tech.x, tech.y)}
-                          fill="none"
-                          stroke={
-                            isTechActive
-                              ? 'var(--color-accent)'
-                              : isBranchSelected
-                              ? 'var(--color-accent)'
-                              : 'var(--color-line)'
-                          }
-                          strokeWidth={isTechActive ? 2.4 : isBranchSelected ? 1.4 : 1}
-                          className="transition-all duration-300"
-                          opacity={
-                            isTechActive
-                              ? 1
-                              : isBranchSelected
-                              ? 0.85
-                              : isDimmed
-                              ? 0.06
-                              : 0.2
-                          }
-                        />
-
-                        {isBranchSelected && (
-                          <path
-                            d={getPath(b.x, b.y, tech.x, tech.y)}
-                            fill="none"
-                            stroke="var(--color-accent)"
-                            strokeWidth={isTechActive ? 2.5 : 1.4}
-                            strokeDasharray="6 10"
-                            strokeLinecap="round"
-                            filter="url(#branchGlow)"
-                            className="branch-pulse-active"
-                          />
-                        )}
-
-                        <circle
-                          cx={tech.x}
-                          cy={tech.y}
-                          r={isTechActive ? 3.5 : isBranchSelected ? 2.5 : 1.5}
-                          fill={isBranchSelected ? 'var(--color-accent)' : 'var(--color-line-strong)'}
-                          className="transition-all duration-300"
-                          opacity={isBranchSelected ? 1 : isDimmed ? 0.12 : 0.3}
-                        />
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            })}
-          </svg>
-
-          {/* Central Core Stack Engine Node */}
-          <div
-            className="absolute flex flex-col items-center justify-center w-26 h-26 rounded-full border border-accent/40 bg-ink/95 backdrop-blur-md shadow-2xl pointer-events-auto select-none transition-transform duration-300 hover:scale-105 z-25"
-            style={{
-              left: `${(CENTER_NODE.x / VB_W) * 100}%`,
-              top: `${(CENTER_NODE.y / VB_H) * 100}%`,
-              transform: 'translate(-50%, -50%)',
-            }}
-          >
-            <div className="relative flex items-center justify-center w-5 h-5 mb-0.5">
-              <div className="absolute inset-0 rounded-full border border-accent/40 animate-ping opacity-40" />
-              <div className="w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)] animate-pulse" />
-            </div>
-            <span className="mono-label text-[10px] font-bold text-accent tracking-widest text-center px-1">
-              {CENTER_NODE.label}
-            </span>
-            <span className="text-[9px] text-text-dim text-center">
-              {CENTER_NODE.sublabel}
-            </span>
-          </div>
-
-          {/* 6 Category Hub Nodes */}
-          {TECH_BRANCHES.map((b) => {
-            const isSelected = activeGroup === b.id;
-            const isDimmed = activeGroup !== null && !isSelected;
+          role="tablist"
+          aria-label="Technology architecture domains"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 lg:h-[82px]"
+        >
+          {TECH_BRANCHES.map((branch, idx) => {
+            const isSelected = branch.id === activeBranch.id;
 
             return (
               <button
-                key={`hub-${b.id}`}
+                key={branch.id}
+                role="tab"
                 type="button"
-                onClick={() => {
-                  playSelectSound();
-                  setActiveGroup(isSelected ? null : b.id);
+                aria-selected={isSelected}
+                onPointerEnter={(e) => {
+                  if (
+                    e.pointerType === 'mouse' ||
+                    e.pointerType === 'pen'
+                  ) {
+                    activateBranch(branch.id, false);
+                  }
                 }}
-                onMouseEnter={() => {
-                  setActiveGroup(b.id);
-                  playHoverSound();
-                }}
-                className={`absolute px-3.5 py-1.5 rounded-full border text-xs font-semibold tracking-wide transition-all duration-300 pointer-events-auto shadow-lg flex items-center gap-2 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  isSelected
-                    ? 'bg-accent text-ink border-accent scale-105 shadow-[0_0_20px_rgba(217,142,63,0.4)] z-30'
-                    : isDimmed
-                    ? 'bg-panel/60 border-line/60 text-text-muted z-10 opacity-35'
-                    : 'bg-panel border-line text-text hover:border-accent hover:text-accent z-20'
-                }`}
-                style={{
-                  left: `${(b.x / VB_W) * 100}%`,
-                  top: `${(b.y / VB_H) * 100}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                aria-label={`${b.label} branch category with ${b.technologies.length} technologies`}
+                onClick={() => activateBranch(branch.id, true)}
+                className={`skill-domain-tab px-2.5 py-2 rounded-lg text-left transition-colors duration-150 cursor-pointer flex items-center justify-between gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isSelected ? 'is-selected' : ''
+                  }`}
               >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-[#050302]' : 'bg-accent'
+                      }`}
+                  />
+
+                  <span className="text-[11px] font-semibold truncate">
+                    {branch.shortLabel}
+                  </span>
+                </div>
+
                 <span
-                  className={`w-2 h-2 rounded-full transition-colors ${
-                    isSelected ? 'bg-ink' : 'bg-accent shadow-[0_0_6px_var(--color-accent)]'
-                  }`}
-                />
-                <span>{b.shortLabel}</span>
-                <span
-                  className={`text-[10px] font-mono px-1 rounded ${
-                    isSelected ? 'bg-ink/20 text-ink font-bold' : 'text-text-dim'
-                  }`}
+                  className={`mono-label text-[10px] shrink-0 ${isSelected
+                    ? 'text-[#050302]/80 font-bold'
+                    : 'text-text-muted/65'
+                    }`}
                 >
-                  {String(b.technologies.length).padStart(2, '0')}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
               </button>
             );
           })}
+        </div>
 
-          {/* Technology Nodes: Permanently Visible Brand Logo + Name (Zero Overlaps) */}
-          {TECH_BRANCHES.map((b) => {
-            const isBranchActive = activeGroup === b.id;
-            const isDimmed = activeGroup !== null && !isBranchActive;
+        {/* Active Domain Matrix */}
 
-            return b.technologies.map((tech) => {
-              const isHovered = hoveredTech?.id === tech.id;
-              const isPinned = pinnedTech?.id === tech.id;
-              const isActive = isHovered || isPinned;
+        <div className="skill-hud-panel rounded-xl p-3.5 flex flex-col gap-2.5 shrink-0 lg:h-[154px] overflow-hidden">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 shrink-0">
+            <div className="min-w-0">
+              <span className="mono-label text-[10px] uppercase tracking-[0.22em] text-accent block">
+                ACTIVE ORBIT // {activeBranch.label}
+              </span>
+
+              <p className="text-xs text-text-muted truncate mt-0.5">
+                {activeBranch.description}
+              </p>
+            </div>
+
+            <span className="mono-label text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-text-muted shrink-0">
+              {String(activeBranch.technologies.length).padStart(2, '0')} NODES
+            </span>
+          </div>
+
+          <div className="flex flex-wrap content-start gap-1.5 flex-1 overflow-y-auto pr-0.5">
+            {activeBranch.technologies.map((tech) => {
+              const isTechActive = tech.id === activeTech.id;
 
               return (
                 <button
-                  key={`tech-node-${tech.id}`}
+                  key={tech.id}
                   type="button"
-                  onMouseEnter={() => handleNodeMouseEnter(tech, b.id)}
-                  onMouseLeave={handleNodeMouseLeave}
-                  onFocus={() => handleNodeMouseEnter(tech, b.id)}
-                  onBlur={handleNodeMouseLeave}
-                  onClick={() => {
-                    playSelectSound();
-                    if (pinnedTech?.id === tech.id) {
-                      setPinnedTech(null);
-                    } else {
-                      setPinnedTech(tech);
-                      setActiveGroup(b.id);
+                  onPointerEnter={(e) => {
+                    if (
+                      e.pointerType === 'mouse' ||
+                      e.pointerType === 'pen'
+                    ) {
+                      activateTech(tech, false);
                     }
                   }}
-                  className={`absolute px-2.5 py-1 rounded-lg border text-xs font-mono transition-all duration-200 pointer-events-auto whitespace-nowrap select-none flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
-                    isActive
-                      ? 'bg-ink border-accent text-accent scale-105 shadow-[0_0_16px_rgba(217,142,63,0.35)] z-40'
-                      : isBranchActive
-                      ? 'bg-ink/95 border-line-strong text-text hover:border-accent hover:text-accent z-20'
-                      : isDimmed
-                      ? 'bg-ink/35 border-line/30 text-text-dim/35 opacity-30 z-10'
-                      : 'bg-ink/80 border-line/70 text-text-muted hover:border-accent hover:text-text z-10'
-                  }`}
-                  style={{
-                    left: `${(tech.x / VB_W) * 100}%`,
-                    top: `${(tech.y / VB_H) * 100}%`,
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                  aria-label={`${tech.name}: ${tech.description}`}
+                  onClick={() => activateTech(tech, true)}
+                  className={`skill-matrix-pill px-2.5 py-1.5 rounded-lg text-xs font-mono transition-colors duration-150 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechActive ? 'is-active' : ''
+                    }`}
                 >
-                  <TechIcon id={tech.iconId} size={14} className="shrink-0" />
-                  <span className="font-medium text-[11px]">{tech.name}</span>
+                  <MemoTechIcon
+                    id={tech.iconId}
+                    size={13}
+                    className="shrink-0"
+                  />
+
+                  <span className="text-[11px]">{tech.name}</span>
 
                   {tech.status === 'learning' && (
                     <span
-                      className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shadow-[0_0_6px_var(--color-accent)]"
+                      className="w-1.5 h-1.5 rounded-full bg-accent"
                       title="Currently learning"
                     />
                   )}
-
-                  {isPinned && (
-                    <span className="w-1 h-1 rounded-full bg-accent" />
-                  )}
                 </button>
               );
-            });
-          })}
-
-          {/* DYNAMIC CONTEXTUAL DETAIL CARD (Positioned on top / side where empty space is) */}
-          {activeTech && (
-            <div
-              onMouseEnter={handleCardMouseEnter}
-              onMouseLeave={handleCardMouseLeave}
-              className="absolute w-72 sm:w-80 rounded-xl bg-panel/95 backdrop-blur-md border border-accent/60 p-3.5 shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(217,142,63,0.2)] z-50 pointer-events-auto transition-all duration-200 animate-in fade-in zoom-in-95"
-              style={getSmartPopoverStyle(activeTech)}
-            >
-              {/* Corner CAD Reticles */}
-              <span className="absolute top-1.5 left-1.5 font-mono text-[9px] text-accent/50 pointer-events-none">
-                ┌
-              </span>
-              <span className="absolute top-1.5 right-1.5 font-mono text-[9px] text-accent/50 pointer-events-none">
-                ┐
-              </span>
-              <span className="absolute bottom-1.5 left-1.5 font-mono text-[9px] text-accent/50 pointer-events-none">
-                └
-              </span>
-              <span className="absolute bottom-1.5 right-1.5 font-mono text-[9px] text-accent/50 pointer-events-none">
-                ┘
-              </span>
-
-              {/* Card Header */}
-              <div className="flex items-center justify-between border-b border-line/70 pb-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 rounded-md bg-ink border border-accent/40 flex items-center justify-center">
-                    <TechIcon id={activeTech.iconId} size={16} />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-text text-xs leading-tight">
-                      {activeTech.name}
-                    </h4>
-                    <span className="mono-label text-[8px] text-accent/80 uppercase tracking-wider block">
-                      BRANCH // {activeTech.category}
-                    </span>
-                  </div>
-                </div>
-
-                {activeTech.statusLabel && (
-                  <span
-                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider ${
-                      activeTech.status === 'learning'
-                        ? 'bg-accent/20 border-accent text-accent font-semibold animate-pulse shadow-[0_0_8px_rgba(217,142,63,0.3)]'
-                        : activeTech.status === 'dsa'
-                        ? 'bg-cyan-950/40 border-cyan-500/50 text-cyan-400 font-medium'
-                        : 'bg-ink/80 border-line text-text-dim'
-                    }`}
-                  >
-                    {activeTech.statusLabel}
-                  </span>
-                )}
-              </div>
-
-              {/* Description Body */}
-              <p className="text-xs text-text-muted leading-relaxed mb-2.5">
-                {activeTech.description}
-              </p>
-
-              {/* Verified Project Links */}
-              {activeTech.relatedProjects && activeTech.relatedProjects.length > 0 && (
-                <div className="pt-2 border-t border-line/60">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="mono-label text-[8px] text-text-dim tracking-wider uppercase">
-                      VERIFIED WORK:
-                    </span>
-                    <span className="text-[8px] text-accent/80 font-mono">
-                      {activeTech.relatedProjects.length} LINKED
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {activeTech.relatedProjects.map((proj) => (
-                      <button
-                        key={proj.name}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playSelectSound();
-                          document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-                          setTimeout(() => triggerOpenProject(proj.name), 350);
-                        }}
-                        className="text-[10px] font-mono bg-accent/15 hover:bg-accent hover:text-ink text-accent px-2 py-0.5 rounded border border-accent/40 transition-all flex items-center gap-1 cursor-pointer"
-                        title={`Open architecture case study for ${proj.name}`}
-                      >
-                        <span>{proj.name}</span>
-                        <span className="text-[9px] opacity-75">[{proj.tag}]</span>
-                        <span aria-hidden="true">&rarr;</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+            })}
+          </div>
         </div>
 
-        {/* Ambient Telemetry Readout Footnote */}
-        <div className="mt-1 flex items-center justify-between font-mono text-[11px] text-text-dim border-t border-line/50 pt-2 select-none">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            <span className="text-text-muted">
-              Hover over any node to reveal its architectural specs in adjacent empty space. Click to pin.
-            </span>
+        {/* Architectural Spec Readout */}
+
+        <div className="skill-spec-card rounded-xl p-3.5 flex flex-col justify-between shrink-0 lg:h-[176px] overflow-hidden">
+          <div className="flex items-start justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 rounded-lg bg-[#050302] border border-accent/45 flex items-center justify-center shrink-0">
+                <MemoTechIcon
+                  id={activeTech.iconId}
+                  size={17}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="font-semibold text-[#ebe4d8] text-sm leading-tight truncate">
+                  {activeTech.name}
+                </h3>
+
+                <span className="mono-label text-[9px] text-accent uppercase tracking-[0.2em] block mt-0.5">
+                  SPEC // {activeBranch.shortLabel} ({ALL_TECHNOLOGIES.length} TOTAL)
+                </span>
+              </div>
+            </div>
+
+            {activeTech.statusLabel && (
+              <span
+                className={`text-[9px] font-mono px-2 py-0.5 rounded border uppercase tracking-wider shrink-0 ${activeTech.status === 'learning'
+                  ? 'bg-accent/20 border-accent text-accent font-semibold'
+                  : activeTech.status === 'dsa'
+                    ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
+                    : 'bg-[#050302] border-white/10 text-text-muted'
+                  }`}
+              >
+                {activeTech.statusLabel}
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-2 text-[10px]">
-            <span>6 BRANCHES</span>
-            <span>•</span>
-            <span className="text-accent/80">{ALL_TECHNOLOGIES.length} SYSTEM NODES</span>
+
+          <p className="text-xs text-text-muted leading-relaxed line-clamp-3 my-auto">
+            {activeTech.description}
+          </p>
+
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 h-[30px] shrink-0 overflow-hidden">
+            <span className="mono-label text-[9px] text-text-muted/70 uppercase tracking-[0.2em] shrink-0">
+              {activeTech.relatedProjects &&
+                activeTech.relatedProjects.length > 0
+                ? 'VERIFIED WORK:'
+                : 'ARCHITECTURE ROLE:'}
+            </span>
+
+            {activeTech.relatedProjects &&
+              activeTech.relatedProjects.length > 0 ? (
+              <div className="flex items-center justify-end gap-1.5 overflow-x-auto no-scrollbar">
+                {activeTech.relatedProjects.map((proj) => (
+                  <button
+                    key={proj.name}
+                    type="button"
+                    onClick={() => {
+                      playSelectSound();
+
+                      document
+                        .getElementById('projects')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+
+                      window.setTimeout(
+                        () => triggerOpenProject(proj.name),
+                        350,
+                      );
+                    }}
+                    className="text-[10px] font-mono bg-accent/15 hover:bg-accent hover:text-[#050302] text-accent px-2 py-0.5 rounded border border-accent/40 transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>{proj.name}</span>
+                    <span className="opacity-75">[{proj.tag}]</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="mono-label text-[10px] text-text-muted/80 truncate">
+                CORE STACK PRODUCTION TOOLING
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* MOBILE & TABLET VIEW (< lg): Vertical Hierarchical Stack with Tree Metaphor */}
-      <div className="lg:hidden space-y-4">
-        {/* Core Stack Master Node */}
-        <div className="flex items-center justify-between p-3.5 rounded-xl border border-accent/40 bg-panel/80 backdrop-blur-sm shadow-lg">
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex items-center justify-center w-4 h-4">
-              <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)] animate-pulse" />
-              <span className="absolute inset-0 rounded-full border border-accent animate-ping opacity-40" />
-            </div>
-            <div>
-              <span className="mono-label text-[11px] font-bold text-accent tracking-widest block">
-                {CENTER_NODE.label} // ENGINE
-              </span>
-              <span className="text-[10px] text-text-dim">
-                6 Connected Branches • Tap any technology to inspect
-              </span>
-            </div>
-          </div>
-          <span className="mono-label text-[10px] px-2 py-0.5 rounded bg-accent/15 text-accent border border-accent/30 font-semibold">
-            {ALL_TECHNOLOGIES.length} NODES
+      {/* RIGHT COLUMN: 3D ORBITAL ASTROLABE */}
+
+      <div
+        ref={stage3DRef}
+        className="lg:col-span-7 flex items-center justify-center skill-3d-viewport relative"
+      >
+        {/* Instrument Telemetry */}
+
+        <div
+          aria-hidden="true"
+          className="hidden xl:flex flex-col items-end gap-0.5 absolute top-0 right-2 mono-label text-[9px] tracking-[0.2em] text-text-muted/70 pointer-events-none"
+        >
+          <span>
+            SECTOR <span className="text-accent">0{activeBranchIdx + 1}/06</span>
+          </span>
+
+          <span>
+            AZIMUTH{' '}
+            <span className="text-[#ebe4d8]">
+              {String(activeSatelliteEntry?.angle ?? 0).padStart(3, '0')}°
+            </span>
+          </span>
+
+          <span>
+            ACTIVE{' '}
+            <span className="text-accent uppercase">
+              {activeTech.name}
+            </span>
           </span>
         </div>
 
-        {/* 6 Vertical Branches with Left Tree Spine */}
-        <div className="relative pl-4 sm:pl-5 border-l-2 border-line space-y-3.5">
-          {TECH_BRANCHES.map((branch) => {
-            const isBranchActive =
-              activeGroup === branch.id || mobileExpandedBranch === branch.id;
+        {/* Astrolabe Container */}
 
-            return (
-              <div
-                key={`mob-branch-${branch.id}`}
-                className={`relative rounded-xl border transition-all duration-300 overflow-hidden ${
-                  isBranchActive ? 'border-accent/60 bg-panel/70' : 'border-line bg-panel/20'
-                }`}
-              >
-                {/* Tree Connector Node on Left Spine */}
-                <span
-                  className={`absolute -left-[21px] sm:-left-[25px] top-4 w-2.5 h-2.5 rounded-full border-2 transition-colors ${
-                    isBranchActive
-                      ? 'border-accent bg-ink shadow-[0_0_8px_var(--color-accent)]'
-                      : 'border-line-strong bg-ink'
-                  }`}
+        <div className="relative w-full max-w-[min(560px,calc(100svh-290px))] aspect-square select-none flex items-center justify-center">
+
+          {/* Unified 3D World */}
+
+          <div
+            ref={world3DRef}
+            className="skill-3d-world absolute inset-0"
+          >
+
+            {/* 3D Armillary Layer */}
+
+            <div
+              aria-hidden="true"
+              className="skill-3d-plane absolute inset-0 pointer-events-none"
+            >
+              <div className="skill-astrolabe-aura" />
+
+              <div className="skill-armillary-ring skill-armillary-ring--1" />
+              <div className="skill-armillary-ring skill-armillary-ring--2" />
+              <div className="skill-armillary-ring skill-armillary-ring--3" />
+
+              <div className="skill-armillary-axis" />
+            </div>
+
+            {/* Precision Astrolabe SVG */}
+
+            <svg
+              viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
+              className="skill-3d-svg absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+              aria-label="Interactive 3D orbital astrolabe of technical domains"
+            >
+              <defs>
+                <path
+                  id="activeCoreToHubPath"
+                  d={`M ${ORBIT_CENTER} ${ORBIT_CENTER} L ${activeHubPos.x} ${activeHubPos.y}`}
                 />
 
-                {/* Branch Header */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSelectSound();
-                    setMobileExpandedBranch(isBranchActive ? null : branch.id);
-                    setActiveGroup(isBranchActive ? null : branch.id);
-                  }}
-                  className="w-full px-3.5 py-2.5 flex items-center justify-between text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        isBranchActive ? 'bg-accent shadow-[0_0_6px_var(--color-accent)]' : 'bg-line-strong'
-                      }`}
+                {activeSatelliteEntry && (
+                  <path
+                    id="activeHubToSatPath"
+                    d={activeSatelliteEntry.pathD}
+                  />
+                )}
+              </defs>
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={DIAL_RADIUS}
+                fill="none"
+                stroke="rgba(244, 239, 230, 0.1)"
+                strokeWidth="0.9"
+              />
+
+              {DIAL_TICKS.map((t) => (
+                <g key={`tick-${t.deg}`}>
+                  <line
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    stroke={
+                      t.isCardinal
+                        ? 'rgba(255, 122, 28, 0.65)'
+                        : t.isMajor
+                          ? 'rgba(244, 239, 230, 0.28)'
+                          : 'rgba(244, 239, 230, 0.12)'
+                    }
+                    strokeWidth={t.isCardinal ? 1.4 : 0.85}
+                  />
+
+                  {t.isCardinal && (
+                    <text
+                      x={t.labelX}
+                      y={t.labelY}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="rgba(244, 239, 230, 0.42)"
+                      fontSize="8.5"
+                      fontFamily="monospace"
+                    >
+                      {String(t.deg).padStart(3, '0')}°
+                    </text>
+                  )}
+                </g>
+              ))}
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={OUTER_ARC_RADIUS}
+                fill="none"
+                stroke="rgba(255, 122, 28, 0.2)"
+                strokeWidth="1"
+                strokeDasharray="2 7"
+              />
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={ORBIT_RADIUS}
+                fill="none"
+                stroke="rgba(244, 239, 230, 0.24)"
+                strokeWidth="1.15"
+              />
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={88}
+                fill="none"
+                stroke="rgba(255, 122, 28, 0.42)"
+                strokeWidth="1.1"
+                strokeDasharray="4 6"
+                className="skill-astrolabe-spin"
+              />
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={70}
+                fill="none"
+                stroke="rgba(244, 239, 230, 0.22)"
+                strokeWidth="1"
+                strokeDasharray="16 6 2 6"
+                className="skill-astrolabe-spin-reverse"
+              />
+
+              <circle
+                cx={ORBIT_CENTER}
+                cy={ORBIT_CENTER}
+                r={54}
+                fill="none"
+                stroke="rgba(255, 122, 28, 0.5)"
+                strokeWidth="1.2"
+                strokeDasharray="28 12"
+                className="skill-astrolabe-spin"
+              />
+
+              {inactiveConstellations.map(
+                (group) =>
+                  group && (
+                    <g
+                      key={`constellation-${group.branchId}`}
+                      opacity="0.65"
+                    >
+                      <circle
+                        cx={group.hubPos.x}
+                        cy={group.hubPos.y}
+                        r={35}
+                        fill="none"
+                        stroke="rgba(244, 239, 230, 0.1)"
+                        strokeWidth="0.75"
+                        strokeDasharray="2 4"
+                      />
+
+                      {group.moons.map((m) => (
+                        <g key={`micro-${m.id}`}>
+                          <line
+                            x1={group.hubPos.x}
+                            y1={group.hubPos.y}
+                            x2={m.x}
+                            y2={m.y}
+                            stroke="rgba(244, 239, 230, 0.13)"
+                            strokeWidth="0.75"
+                          />
+
+                          <circle
+                            cx={m.x}
+                            cy={m.y}
+                            r={2.2}
+                            fill="rgba(255, 122, 28, 0.65)"
+                          />
+                        </g>
+                      ))}
+                    </g>
+                  ),
+              )}
+
+              {TECH_BRANCHES.map((branch, idx) => {
+                const angle = HUB_ANGLES_DEG[idx];
+
+                const hubPos = polarToCartesian(
+                  ORBIT_CENTER,
+                  ORBIT_CENTER,
+                  ORBIT_RADIUS,
+                  angle,
+                );
+
+                const isSelected = branch.id === activeBranch.id;
+
+                return (
+                  <line
+                    key={`orbit-branch-${branch.id}`}
+                    x1={ORBIT_CENTER}
+                    y1={ORBIT_CENTER}
+                    x2={hubPos.x}
+                    y2={hubPos.y}
+                    stroke={
+                      isSelected
+                        ? 'var(--accent, #ff7a1c)'
+                        : 'rgba(244, 239, 230, 0.16)'
+                    }
+                    strokeWidth={isSelected ? 2.1 : 1}
+                    strokeDasharray={isSelected ? 'none' : '3 5'}
+                  />
+                );
+              })}
+
+              {activeSatellites.map(({ tech, pathD }) => {
+                const isTechSelected = tech.id === activeTech.id;
+
+                return (
+                  <path
+                    key={`sat-tether-${tech.id}`}
+                    d={pathD}
+                    fill="none"
+                    stroke={
+                      isTechSelected
+                        ? '#fff1d6'
+                        : 'rgba(255, 122, 28, 0.48)'
+                    }
+                    strokeWidth={isTechSelected ? 1.9 : 1.15}
+                  />
+                );
+              })}
+
+              {!prefersReducedMotion && (
+                <>
+                  <g>
+                    <circle
+                      r="7"
+                      fill="rgba(255, 122, 28, 0.35)"
                     />
-                    <span className="font-semibold text-text text-xs sm:text-sm">
-                      {branch.label}
-                    </span>
-                  </div>
-                  <span className="mono-label text-[10px] text-text-dim">
-                    {String(branch.technologies.length).padStart(2, '0')}
-                  </span>
+                    <circle r="2.8" fill="#fff1d6" />
+
+                    <animateMotion
+                      dur="2.1s"
+                      repeatCount="indefinite"
+                    >
+                      <mpath href="#activeCoreToHubPath" />
+                    </animateMotion>
+                  </g>
+
+                  {activeSatelliteEntry && (
+                    <g>
+                      <circle
+                        r="7"
+                        fill="rgba(255, 241, 214, 0.32)"
+                      />
+                      <circle r="2.6" fill="#fff1d6" />
+
+                      <animateMotion
+                        dur="2.5s"
+                        repeatCount="indefinite"
+                      >
+                        <mpath href="#activeHubToSatPath" />
+                      </animateMotion>
+                    </g>
+                  )}
+                </>
+              )}
+            </svg>
+
+            {/* CORE STACK Sphere */}
+
+            <div className="skill-astrolabe-sun skill-astrolabe-sun--sculpted skill-3d-sun absolute flex flex-col items-center justify-center w-22 h-22 rounded-full pointer-events-none">
+              <span className="w-2 h-2 rounded-full bg-[#fff1d6] shadow-[0_0_12px_var(--accent)] mb-1" />
+
+              <span className="mono-label text-[9px] font-bold text-[#ebe4d8] tracking-widest">
+                {CENTER_NODE.label}
+              </span>
+
+              <span className="text-[8px] text-text-muted/75">
+                {CENTER_NODE.sublabel}
+              </span>
+            </div>
+
+            {/* Six Planetary Domain Hubs */}
+
+            {TECH_BRANCHES.map((branch, idx) => {
+              const angle = HUB_ANGLES_DEG[idx];
+
+              const pos = polarToCartesian(
+                ORBIT_CENTER,
+                ORBIT_CENTER,
+                ORBIT_RADIUS,
+                angle,
+              );
+
+              const isSelected = branch.id === activeBranch.id;
+
+              return (
+                <button
+                  key={`planet-${branch.id}`}
+                  type="button"
+                  onPointerEnter={(e) => {
+                    if (
+                      e.pointerType === 'mouse' ||
+                      e.pointerType === 'pen'
+                    ) {
+                      activateBranch(branch.id, false);
+                    }
+                  }}
+                  onClick={() => activateBranch(branch.id, true)}
+                  className={`skill-planet-node skill-3d-planet absolute px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isSelected
+                    ? 'is-selected z-30'
+                    : 'opacity-85 hover:opacity-100 z-20'
+                    }`}
+                  style={{
+                    left: `${(pos.x / VIEWBOX) * 100}%`,
+                    top: `${(pos.y / VIEWBOX) * 100}%`,
+                  }}
+                  aria-label={`Inspect ${branch.label} orbit`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#050302]' : 'bg-accent'
+                      }`}
+                  />
+
+                  <span>{branch.shortLabel}</span>
                 </button>
+              );
+            })}
 
-                {/* Technology Chips Grid */}
-                <div className="px-3.5 pb-3.5 pt-1">
-                  <div className="flex flex-wrap gap-1.5">
-                    {branch.technologies.map((tech) => {
-                      const isSelected = mobileSelectedTech?.id === tech.id;
+            {/* Outer-Arc Technology Satellites */}
 
-                      return (
-                        <button
-                          key={`mob-tech-${tech.id}`}
-                          type="button"
-                          onClick={() => {
-                            playSelectSound();
-                            setMobileSelectedTech(isSelected ? null : tech);
-                            setActiveGroup(branch.id);
-                          }}
-                          className={`px-2.5 py-1 rounded-md border text-[11px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
-                            isSelected
-                              ? 'bg-accent/20 border-accent text-accent font-semibold shadow-[0_0_10px_rgba(217,142,63,0.25)]'
-                              : 'bg-ink border-line text-text-muted hover:border-accent hover:text-text'
-                          }`}
-                        >
-                          <TechIcon id={tech.iconId} size={13} className="shrink-0" />
-                          <span>{tech.name}</span>
-                          {tech.status === 'learning' && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
 
-                  {/* Inline Detail Panel for Active Technology on Mobile */}
-                  {mobileSelectedTech &&
-                    branch.technologies.some((t) => t.id === mobileSelectedTech.id) && (
-                      <div className="mt-3 p-3 rounded-lg bg-ink/90 border border-accent/50 text-xs space-y-2 animate-in fade-in duration-200">
-                        <div className="flex items-center justify-between border-b border-line/60 pb-1.5">
-                          <div className="flex items-center gap-2">
-                            <TechIcon id={mobileSelectedTech.iconId} size={15} />
-                            <span className="font-semibold text-text">
-                              {mobileSelectedTech.name}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {mobileSelectedTech.statusLabel && (
-                              <span
-                                className={`text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase ${
-                                  mobileSelectedTech.status === 'learning'
-                                    ? 'bg-accent/20 border-accent text-accent animate-pulse font-semibold'
-                                    : 'bg-panel border-line text-text-dim'
-                                }`}
-                              >
-                                {mobileSelectedTech.statusLabel}
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setMobileSelectedTech(null)}
-                              className="text-text-dim hover:text-accent font-mono text-xs px-1"
-                              aria-label="Close detail panel"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </div>
+            {activeSatellites.map(({ tech, x, y }) => {
+              const isTechSelected = tech.id === activeTech.id;
 
-                        <p className="text-text-muted leading-relaxed text-[11px]">
-                          {mobileSelectedTech.description}
-                        </p>
+              return (
+                <button
+                  key={`sat-pill-${tech.id}`}
+                  type="button"
+                  onMouseEnter={() => activateTech(tech, false)}
+                  onFocus={() => activateTech(tech, false)}
+                  onClick={() => activateTech(tech, true)}
+                  className={`skill-satellite-pill skill-3d-satellite absolute px-2.5 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechSelected ? 'is-selected z-40' : 'z-30'
+                    }`}
+                  style={{
+                    left: `${(x / VIEWBOX) * 100}%`,
+                    top: `${(y / VIEWBOX) * 100}%`,
+                  }}
+                  aria-label={`Inspect ${tech.name}`}
+                >
+                  <MemoTechIcon
+                    id={tech.iconId}
+                    size={12}
+                    className="shrink-0"
+                  />
+                  <span>{tech.name}</span>
+                </button>
+              );
+            })}
 
-                        {mobileSelectedTech.relatedProjects &&
-                          mobileSelectedTech.relatedProjects.length > 0 && (
-                            <div className="pt-2 border-t border-line/50">
-                              <span className="mono-label text-[9px] text-text-dim uppercase tracking-wider block mb-1">
-                                LINKED PROJECTS:
-                              </span>
-                              <div className="flex flex-wrap gap-1">
-                                {mobileSelectedTech.relatedProjects.map((proj) => (
-                                  <button
-                                    key={proj.name}
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      playSelectSound();
-                                      document
-                                        .getElementById('projects')
-                                        ?.scrollIntoView({ behavior: 'smooth' });
-                                      setTimeout(() => triggerOpenProject(proj.name), 350);
-                                    }}
-                                    className="text-[10px] font-mono bg-accent/15 text-accent px-2 py-0.5 rounded border border-accent/40"
-                                  >
-                                    {proj.name} ↗
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                      </div>
-                    )}
-                </div>
-              </div>
-            );
-          })}
+          </div>
         </div>
       </div>
     </div>

@@ -1,209 +1,244 @@
+
+import type { MouseEvent } from 'react';
 import { Reveal } from '../components/Reveal';
 import { Magnetic } from '../components/Magnetic';
-import { AboutHudCard } from '../components/AboutHudCard';
 import { KineticSandbox } from '../components/KineticSandbox';
 import { profile, soundtracks } from '../data/profile';
 import { triggerOpenTerminal } from '../utils/events';
 import { showToast } from '../hooks/useToast';
-import { playHoverSound, playSelectSound, playSuccessSound } from '../utils/audio';
+import {
+  playHoverSound,
+  playSelectSound,
+  playSuccessSound,
+} from '../utils/audio';
+
+function moveMagnetic(e: MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+
+  const x = e.clientX - rect.left - rect.width / 2;
+  const y = e.clientY - rect.top - rect.height / 2;
+
+  el.style.transform = `translate(${x * 0.14}px, ${y * 0.14}px)`;
+}
+
+function resetMagnetic(e: MouseEvent<HTMLElement>) {
+  e.currentTarget.style.transform = 'translate(0, 0)';
+}
+
+const magneticProps = {
+  onMouseMove: moveMagnetic,
+  onMouseLeave: resetMagnetic,
+};
 
 export function About() {
   return (
     <section
       id="about"
-      className="min-h-screen min-h-svh flex flex-col justify-center px-6 lg:pl-40 lg:pr-24 py-8 lg:py-10 relative"
+      className="relative h-svh min-h-0 overflow-hidden px-6 lg:pl-40 lg:pr-24 py-7 flex flex-col"
     >
-      <div className="grid lg:grid-cols-[minmax(0,340px)_1fr] gap-8 lg:gap-16 items-center">
-        {/* Left: Technical Profile HUD Card */}
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] flex-1 min-h-0 flex flex-col">
+
+        {/* TOP IDENTIFIER */}
         <Reveal>
-          <AboutHudCard />
+          <div className="flex items-center justify-between border-b border-line/50 pb-4">
+            <div className="flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+              <span className="font-mono text-xs tracking-[0.2em] text-text">
+                PERSONAL / PROFILE
+              </span>
+            </div>
+
+            <span className="font-mono text-[10px] tracking-widest text-text-dim">
+              SRS — 2026
+            </span>
+          </div>
         </Reveal>
 
-        {/* Right: Biography & "Now" Focus Suite */}
-        <div>
-          <Reveal delay={0.1}>
-            <div className="mb-2">
-              <p className="mono-label text-accent text-xs mb-1">PROFILE // 05</p>
-              <h2 className="font-semibold tracking-tight text-[clamp(1.75rem,3.5vw,2.5rem)] mb-4">
-                {profile.aboutTitle}
+        {/* MAIN COMPOSITION */}
+        <div className="flex-1 min-h-0 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-8">
+
+          {/* LEFT — INTRODUCTION */}
+          <div className="lg:col-span-7 flex flex-col justify-center min-w-0">
+            <Reveal delay={0.1}>
+              <span className="font-mono text-xs tracking-[0.25em] text-accent">
+                A LITTLE ABOUT ME
+              </span>
+
+              <h2 className="mt-6 font-semibold uppercase tracking-[-0.065em] leading-[0.88] text-[clamp(3.5rem,7.2vw,8rem)]">
+                <span className="block text-text">I THINK.</span>
+                <span className="block text-text">I EXPLORE.</span>
+                <span className="block text-accent">I CREATE.</span>
               </h2>
-            </div>
 
-            <p className="text-text-muted text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-              I build <span className="text-text font-medium">real-time web applications</span>,{' '}
-              <span className="text-text font-medium">geospatial monitoring dashboards</span>, and{' '}
-              <span className="text-text font-medium">interactive 3D experiences</span>. My work spans
-              simulating 16K body particle physics with{' '}
-              <span className="text-accent font-mono text-xs">WebGL2 GPGPU computing</span>,
-              rendering celestial astrophysics with{' '}
-              <span className="text-accent font-mono text-xs">custom GLSL shaders</span>, and engineering
-              resilient platforms backed by{' '}
-              <span className="text-accent font-mono text-xs">FastAPI & Python</span>.
-            </p>
-          </Reveal>
+              <div className="mt-8 max-w-xl">
+                <p className="text-text-muted text-sm sm:text-base xl:text-lg leading-relaxed">
+                  I'm a full-stack developer and creative engineer
+                  interested in building things that go beyond the
+                  ordinary web experience.
+                </p>
 
-          {/* 3 "Now" Focus Cards: Obsession Sandbox, Culture & Study, Active Radar */}
-          <Reveal delay={0.2}>
-            <div className="grid sm:grid-cols-3 gap-3.5 mb-5 max-w-2xl">
-              {/* Card 1: Kinetic Particle Sandbox */}
-              <div className="p-3.5 rounded-xl border border-line bg-panel/40 backdrop-blur-xs flex flex-col justify-between">
-                <div className="mb-2">
-                  <span className="mono-label text-[10px] text-accent block mb-1">
-                    01 // CURRENT OBSESSION
-                  </span>
-                  <p className="text-text-muted text-xs leading-relaxed">
-                    Real-time particle kinematics & GPU shader fields.
-                  </p>
-                </div>
-                <KineticSandbox />
+                <p className="mt-4 text-text-muted text-sm sm:text-base leading-relaxed">
+                  From real-time applications and geospatial systems
+                  to interactive 3D environments, I enjoy exploring
+                  the intersection of engineering and creativity.
+                </p>
               </div>
 
-              {/* Card 2: Reading & Ingestion */}
-              <div className="p-3.5 rounded-xl border border-line bg-panel/40 backdrop-blur-xs flex flex-col justify-between">
-                <div>
-                  <span className="mono-label text-[10px] text-accent block mb-1">
-                    02 // READING & FOCUS
-                  </span>
-                  <div className="space-y-2 text-xs mt-1.5">
-                    <div>
-                      <span className="font-mono text-[9px] text-text-dim block">STUDYING</span>
-                      <p className="text-text font-medium text-xs leading-snug">
-                        Designing Data-Intensive Applications
-                      </p>
-                    </div>
-                    <div>
-                      <span className="font-mono text-[9px] text-text-dim block mb-1">
-                        ON REPEAT // SOUNDTRACK
+              <div className="mt-9 flex items-center gap-4">
+                <span className="h-px w-12 bg-accent" />
+                <span className="font-mono text-[10px] tracking-[0.2em] text-text-dim">
+                  ALWAYS BUILDING SOMETHING
+                </span>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* RIGHT — PERSONAL ELEMENTS */}
+          <div className="lg:col-span-5 min-w-0 flex flex-col gap-5">
+
+            {/* MUSIC */}
+            <Reveal delay={0.2}>
+              <div className="relative border-t border-line-strong pt-4">
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
+                      01 / PERSONAL SOUNDTRACK
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-medium text-text mt-1">
+                      On Repeat.
+                    </h3>
+                  </div>
+
+                  <span className="text-2xl text-accent">♫</span>
+                </div>
+
+                <div className="space-y-2">
+                  {soundtracks.map((track, i) => (
+                    <a
+                      key={track.title}
+                      href={track.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => playSelectSound()}
+                      onMouseEnter={() => playHoverSound()}
+                      className="group flex items-center gap-4 py-3 border-b border-line/40 hover:border-accent/60 transition-colors"
+                    >
+                      <span className="font-mono text-[10px] text-text-dim">
+                        0{i + 1}
                       </span>
-                      <div className="space-y-1">
-                        {soundtracks.map((track) => (
-                          <a
-                            key={track.title}
-                            href={track.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onMouseEnter={() => playHoverSound()}
-                            onClick={() => playSelectSound()}
-                            className="flex items-center justify-between text-[11px] font-mono px-1.5 py-0.5 rounded border border-line/40 bg-ink/40 hover:border-accent/60 hover:bg-panel/80 text-text-muted hover:text-accent transition-all group/track"
-                            title={`Watch ${track.title} by ${track.artist} on YouTube`}
-                          >
-                            <span className="truncate">
-                              <span className="text-text font-medium group-hover/track:text-accent">
-                                {track.title}
-                              </span>
-                              <span className="text-text-dim text-[10px]"> — {track.artist}</span>
-                            </span>
-                            <span className="text-[9px] text-accent opacity-70 group-hover/track:opacity-100 ml-1">
-                              ▶ ↗
-                            </span>
-                          </a>
-                        ))}
+
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-text group-hover:text-accent transition-colors truncate">
+                          {track.title}
+                        </p>
+                        <p className="text-xs text-text-dim mt-1 truncate">
+                          {track.artist}
+                        </p>
                       </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="pt-2 mt-2 border-t border-line/40 flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-text-dim">STANDARD</span>
-                  <span className="text-emerald-400 font-medium">60 FPS LOCKED</span>
+
+                      <span className="text-accent opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
+                        ↗
+                      </span>
+                    </a>
+                  ))}
                 </div>
               </div>
+            </Reveal>
 
-              {/* Card 3: Active Radar & Status */}
-              <div className="p-3.5 rounded-xl border border-line bg-panel/40 backdrop-blur-xs flex flex-col justify-between">
-                <div>
-                  <span className="mono-label text-[10px] text-accent block mb-1">
-                    03 // ACTIVE RADAR
+            {/* CURRENT OBSESSION */}
+            <Reveal delay={0.3}>
+              <div className="border-t border-line-strong pt-4">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
+                      02 / CURRENT OBSESSION
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-medium text-text mt-1">
+                      In the works.
+                    </h3>
+                  </div>
+
+                  <span className="font-mono text-[9px] text-emerald-400 border border-emerald-400/30 px-2 py-1">
+                    ACTIVE
                   </span>
-                  <div className="space-y-2 text-xs mt-1.5">
-                    <div>
-                      <span className="font-mono text-[9px] text-text-dim block">AVAILABILITY</span>
-                      <p className="text-text font-medium text-xs flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_currentColor]" />
-                        Open for Roles
-                      </p>
-                    </div>
-                    <div>
-                      <span className="font-mono text-[9px] text-text-dim block">LOCATION</span>
-                      <p className="text-text-muted text-[11px]">India (UTC+5:30) • Remote</p>
-                    </div>
+                </div>
+
+                <div className="grid grid-cols-[1fr_130px] sm:grid-cols-[1fr_160px] gap-5 items-center">
+                  <p className="text-sm leading-relaxed text-text-muted">
+                    Real-time particle kinematics, GPU computing
+                    and shader-driven visual experiments.
+                  </p>
+
+                  <div className="min-w-0">
+                    <KineticSandbox />
                   </div>
                 </div>
-                <div className="pt-2.5 mt-2 border-t border-line/40 flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-text-dim">DISPATCH</span>
-                  <button
-                    onClick={() => {
-                      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                        navigator.clipboard.writeText(profile.email);
-                      }
-                      playSuccessSound();
-                      showToast(`COPIED EMAIL: ${profile.email}`, 'success');
-                    }}
-                    onMouseEnter={() => playHoverSound()}
-                    className="text-accent hover:underline flex items-center gap-1 cursor-pointer font-medium"
-                    title="Copy direct recruiter email"
-                  >
-                    <span>Copy Email</span>
-                    <span>📋</span>
-                  </button>
-                </div>
               </div>
-            </div>
-          </Reveal>
-
-          {/* Action Row - Permanently Visible (No ScrollTrigger disappearing) */}
-          <div className="flex flex-wrap items-center gap-3.5 relative z-10 pt-1">
-            <Magnetic
-              href={profile.resumeUrl}
-              download
-              onClick={() => {
-                playSuccessSound();
-                showToast('INITIALIZING RESUME DOWNLOAD // RESUME.PDF', 'success');
-              }}
-              onMouseEnter={() => playHoverSound()}
-              className="bg-accent text-ink font-medium px-5 py-2.5 rounded-full text-xs hover:bg-accent-dim transition-colors inline-flex items-center gap-2 cursor-pointer"
-            >
-              <svg
-                aria-hidden="true"
-                className="w-3.5 h-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-              Download Resume
-            </Magnetic>
-
-            {/* Terminal Bridge Button */}
-            <button
-              onClick={() => {
-                playSelectSound();
-                triggerOpenTerminal('cat bio.txt');
-                showToast('LAUNCHING TERMINAL // cat bio.txt', 'accent');
-              }}
-              onMouseEnter={() => playHoverSound()}
-              className="font-mono text-xs px-4 py-2.5 rounded-full border border-line-strong bg-panel/60 hover:border-accent hover:text-accent transition-all inline-flex items-center gap-2 group cursor-pointer"
-              title="Execute 'cat bio.txt' directly in the cyber terminal"
-            >
-              <span className="text-accent group-hover:translate-x-0.5 transition-transform font-bold">&gt;_</span>
-              <span>cat bio.txt</span>
-            </button>
-
-            <a
-              href="#contact"
-              onMouseEnter={() => playHoverSound()}
-              onClick={() => playSelectSound()}
-              className="text-text-muted hover:text-accent font-mono text-xs transition-colors ml-1"
-            >
-              Get in touch &rarr;
-            </a>
+            </Reveal>
           </div>
         </div>
+
+        {/* BOTTOM ACTIONS */}
+        <Reveal delay={0.4}>
+          <div className="flex flex-wrap items-center justify-between gap-5 border-t border-line/50 pt-5 pb-1">
+
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[10px] text-text-dim tracking-widest">
+                END OF PROFILE
+              </span>
+              <span className="w-8 h-px bg-accent/60" />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+
+              {/* RESUME */}
+              <Magnetic
+                href={profile.resumeUrl}
+                download
+                onClick={() => {
+                  playSuccessSound();
+                  showToast(
+                    'INITIALIZING RESUME DOWNLOAD // RESUME.PDF',
+                    'success'
+                  );
+                }}
+                onMouseEnter={() => playHoverSound()}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-accent text-ink text-xs font-semibold hover:bg-accent-dim transition-colors"
+              >
+                <span>↓</span>
+                DOWNLOAD RESUME
+              </Magnetic>
+
+              {/* TERMINAL */}
+              <button
+                type="button"
+                {...magneticProps}
+                onClick={() => {
+                  playSelectSound();
+                  triggerOpenTerminal('cat bio.txt');
+                  showToast('LAUNCHING TERMINAL // cat bio.txt', 'accent');
+                }}
+                onMouseEnter={() => playHoverSound()}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-line-strong text-text font-mono text-xs hover:border-accent hover:text-accent transition-all duration-200"
+              >
+                <span className="text-accent">&gt;_</span>
+                CAT BIO.TXT
+              </button>
+
+              {/* CONTACT */}
+              <a
+                href="#contact"
+                {...magneticProps}
+                onClick={() => playSelectSound()}
+                onMouseEnter={() => playHoverSound()}
+                className="inline-flex items-center gap-2 px-4 py-3 font-mono text-xs text-text-muted hover:text-accent transition-all duration-200"
+              >
+                LET'S TALK <span className="text-accent">↗</span>
+              </a>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
