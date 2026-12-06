@@ -27,7 +27,7 @@ export function Manifesto() {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const cycleRef = useRef<HTMLSpanElement | null>(null);
   const { prefersReducedMotion, ready } = useDeviceCapability();
-  const [accentHex, setAccentHex] = useState('#ff7a1c');
+  const [accentHex, setAccentHex] = useState('#f08a2e');
 
   // Sync 3D sphere colors with the active theme.
   // Your stylesheet defines --color-accent (not --accent), so read that first.
@@ -126,7 +126,7 @@ export function Manifesto() {
       // aspect-video + overflow-hidden removed: they forced a 16:9 box and clipped
       // the 3D sphere at the section edges. overflow-x-clip stops sideways scroll
       // while letting the sphere bleed up/down into neighbouring sections.
-      className="manifesto-section relative w-full min-h-svh overflow-x-clip flex flex-col justify-between px-6 sm:px-10 lg:pl-36 lg:pr-20 py-10 lg:py-14"
+      className="manifesto-section relative w-full min-h-svh overflow-x-clip flex flex-col justify-between gap-10 lg:gap-0 px-5 sm:px-10 lg:pl-36 lg:pr-20 pt-24 pb-14 sm:pt-28 lg:py-14"
     >
       {/* Real-time 3D hollow geometric spheres */}
       <Manifesto3DBackground accentColor={accentHex} />
@@ -144,10 +144,10 @@ export function Manifesto() {
       {/* Center Split */}
       <div
         ref={contentRef}
-        className="relative z-10 my-auto grid grid-cols-1 lg:grid-cols-12 items-end gap-8 lg:gap-10"
+        className="relative z-10 my-auto grid grid-cols-1 lg:grid-cols-12 items-end gap-7 lg:gap-10"
       >
         <div className="lg:col-span-8">
-          <h2 className="manifesto-display uppercase leading-[0.88] tracking-tight text-[clamp(2.4rem,6vw,6rem)]">
+          <h2 className="manifesto-display uppercase leading-[0.88] tracking-tight text-[clamp(2.5rem,11vw,3.8rem)] md:text-[clamp(2.8rem,6vw,6rem)]">
             <SplitText as="span" trigger="scroll" stagger={0.03} duration={0.7}>
               {"I don’t just build"}
             </SplitText>{' '}
@@ -160,7 +160,7 @@ export function Manifesto() {
           {/* Animated Cycling Focus Word (strictly clipped inside row) */}
           <div
             aria-hidden="true"
-            className="mt-5 lg:mt-7 flex items-center gap-3.5 h-9 overflow-hidden"
+            className="mt-4 lg:mt-7 flex items-center gap-3 sm:gap-3.5 h-9 overflow-hidden"
           >
             <span className="mono-label text-[11px] uppercase tracking-[0.28em] text-text-muted">
               Focus //
@@ -184,7 +184,7 @@ export function Manifesto() {
         {/* Right Philosophy Copy + Domain Pills */}
         <div className="lg:col-span-4 space-y-5">
           <Reveal delay={0.1}>
-            <div className="space-y-3 text-sm sm:text-[0.95rem] leading-relaxed text-text-muted">
+            <div className="space-y-3 text-[0.95rem] leading-[1.65] text-text-muted manifesto-copy">
               <p>
                 I believe technology should be more than functional. It should be{' '}
                 <span className="text-accent font-medium">intuitive, expressive</span>, and{' '}
@@ -196,11 +196,11 @@ export function Manifesto() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.18} className="flex flex-wrap gap-2">
+          <Reveal delay={0.18} className="flex flex-wrap gap-1.5 sm:gap-2">
             {DOMAINS.map((domain) => (
               <span
                 key={domain}
-                className="mono-label manifesto-pill border border-line-strong rounded-full px-3 py-1 text-text-muted text-[11px]"
+                className="mono-label manifesto-pill border border-line-strong rounded-full px-2.5 sm:px-3 py-1 text-text-muted text-[10.5px] sm:text-[11px]"
               >
                 {domain}
               </span>
