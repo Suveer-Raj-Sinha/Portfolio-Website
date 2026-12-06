@@ -11,13 +11,6 @@ import {
   playSuccessSound,
 } from '../utils/audio';
 import { showToast } from '../hooks/useToast';
-import {
-  THEMES,
-  getSavedTheme,
-  getThemeConfig,
-  applyTheme,
-  type ThemeId,
-} from '../utils/theme';
 
 const NAV_LINKS = [
   { id: 'hero', label: 'Start' },
@@ -33,17 +26,13 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isAudioEnabled());
-  const [themeOpen, setThemeOpen] = useState(false);
-  const [currentThemeId, setCurrentThemeId] = useState<ThemeId>(() => getSavedTheme());
   const { prefersReducedMotion } = useDeviceCapability();
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<(HTMLAnchorElement | null)[]>([]);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
-  const themeDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  const activeTheme = getThemeConfig(currentThemeId);
 
   // Lightweight scroll check for top hairline grounding
   useEffect(() => {
@@ -56,42 +45,6 @@ export function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Sync theme with global state changes
-  useEffect(() => {
-    const handleThemeChange = (e: Event) => {
-      const custom = e as CustomEvent<{ themeId: ThemeId }>;
-      if (custom.detail?.themeId) {
-        setCurrentThemeId(custom.detail.themeId);
-      }
-    };
-    window.addEventListener('app-theme-changed', handleThemeChange);
-    return () => window.removeEventListener('app-theme-changed', handleThemeChange);
-  }, []);
-
-  // Close theme dropdown on outside click
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        themeDropdownRef.current &&
-        !themeDropdownRef.current.contains(e.target as Node)
-      ) {
-        setThemeOpen(false);
-      }
-    };
-    if (themeOpen) {
-      window.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => window.removeEventListener('mousedown', handleClickOutside);
-  }, [themeOpen]);
-
-  const handleSelectTheme = (id: ThemeId) => {
-    playSelectSound();
-    applyTheme(id);
-    setCurrentThemeId(id);
-    setThemeOpen(false);
-    showToast(`COLORWAY // ${getThemeConfig(id).label.toUpperCase()}`, 'accent');
-  };
-
   // Sync sound with global state changes
   useEffect(() => {
     const handleAudioChange = (e: Event) => {
@@ -102,17 +55,31 @@ export function Nav() {
     return () => window.removeEventListener('audio-state-changed', handleAudioChange);
   }, []);
 
+  // One-time cleanup: the colour switcher was removed, so force the Amber palette
+  // and clear anything a previously saved theme left behind. Safe to delete after one load.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = 'amber';
+    Array.from(root.style)
+      .filter((p) => p.startsWith('--'))
+      .forEach((p) => root.style.removeProperty(p));
+    try {
+      Object.keys(localStorage)
+        .filter((k) => /theme/i.test(k))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
   // Close on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (themeOpen) setThemeOpen(false);
-        if (open) setOpen(false);
-      }
+      if (e.key === 'Escape' && open) setOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, themeOpen]);
+  }, [open]);
 
   // Body scroll lock
   useEffect(() => {
@@ -303,72 +270,7 @@ export function Nav() {
                 <span className="hidden md:inline">Terminal</span>
               </button>
 
-              {/* 3. Theme Colorway Switcher */}
-              <div className="relative" ref={themeDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSelectSound();
-                    setThemeOpen((prev) => !prev);
-                  }}
-                  onMouseEnter={playHoverSound}
-                  className="flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 text-text/85 hover:text-accent hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
-                  title={`Active Theme: ${activeTheme.label}. Click to switch colorway.`}
-                  aria-expanded={themeOpen}
-                  aria-haspopup="true"
-                >
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: activeTheme.accentHex,
-                      boxShadow: `0 0 8px ${activeTheme.accentHex}`,
-                    }}
-                  />
-                  <span className="hidden sm:inline font-mono">{activeTheme.shortLabel}</span>
-                  <span className="text-[8px] text-text-dim">▾</span>
-                </button>
-
-                {/* Theme Dropdown HUD */}
-                {themeOpen && (
-                  <div
-                    className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/15 bg-panel shadow-[0_20px_48px_rgba(0,0,0,0.9)] p-1.5 z-60 font-mono text-xs"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="px-2.5 py-1.5 text-[9px] text-text-dim border-b border-white/10 uppercase tracking-widest flex items-center justify-between">
-                      <span>SYS_COLORWAY</span>
-                      <span className="text-accent">06</span>
-                    </div>
-                    <div className="py-1 space-y-0.5">
-                      {THEMES.map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => handleSelectTheme(t.id)}
-                          onMouseEnter={playHoverSound}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer ${
-                            activeTheme.id === t.id
-                              ? 'bg-accent/20 text-accent font-semibold border border-accent/40'
-                              : 'text-text-muted hover:text-text hover:bg-white/[0.04] border border-transparent'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full border border-white/15 shrink-0"
-                              style={{ backgroundColor: t.accentHex }}
-                            />
-                            <span>{t.label}</span>
-                          </div>
-                          {activeTheme.id === t.id && (
-                            <span className="text-[10px] text-accent">●</span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Audio Synthesizer Toggle */}
+              {/* 3. Audio Synthesizer Toggle */}
               <button
                 type="button"
                 onClick={toggleAudio}
@@ -518,31 +420,6 @@ export function Nav() {
         </nav>
 
         <div className="pt-4 border-t border-white/10 space-y-3">
-          <div className="flex items-center justify-between pb-1">
-            <span className="mono-label text-[10px] text-text-dim">SYS_COLORWAY //</span>
-            <div className="flex items-center gap-1.5">
-              {THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleSelectTheme(t.id)}
-                  title={t.label}
-                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
-                    activeTheme.id === t.id
-                      ? 'border-accent scale-110'
-                      : 'border-white/15 hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: t.inkHex }}
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: t.accentHex }}
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
