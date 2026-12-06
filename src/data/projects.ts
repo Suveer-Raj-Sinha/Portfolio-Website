@@ -62,7 +62,7 @@ export const projects: Project[] = [
   },
   {
     id: 'terra-live',
-    index: '02',
+    index: '03',
     name: 'Terra Live',
     title: 'Terra Live',
     category: 'Real-Time Disaster Monitoring Platform',
@@ -87,7 +87,7 @@ export const projects: Project[] = [
   },
   {
     id: 'arcadelab',
-    index: '03',
+    index: '02',
     name: 'ArcadeLab',
     title: 'ArcadeLab',
     category: 'Interactive Gaming Platform',

@@ -14,60 +14,64 @@ type MotionState = {
   scroll: number;
 };
 
-/** Fresnel atmospheric rim shell giving the hollow spheres a warm orange-gold horizon glow. */
+/** Fresnel atmospheric rim shell giving the hollow spheres a warm horizon glow. */
 function AtmosphericHalo({
   radius,
   lightDir,
+  accentColor,
   intensity = 1.65,
 }: {
   radius: number;
   lightDir: [number, number, number];
+  accentColor: string;
   intensity?: number;
 }) {
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        uniforms: {
-          uLightDir: { value: new THREE.Vector3(...lightDir).normalize() },
-          uCore: { value: new THREE.Color('#ffd29d') },
-          uEdge: { value: new THREE.Color('#ff5e14') },
-          uIntensity: { value: intensity },
-        },
-        vertexShader: /* glsl */ `
-          varying vec3 vNormalWorld;
-          varying vec3 vViewDir;
-          void main() {
-            vec4 worldPos = modelMatrix * vec4(position, 1.0);
-            vNormalWorld = normalize(mat3(modelMatrix) * normal);
-            vViewDir = normalize(cameraPosition - worldPos.xyz);
-            gl_Position = projectionMatrix * viewMatrix * worldPos;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uLightDir;
-          uniform vec3 uCore;
-          uniform vec3 uEdge;
-          uniform float uIntensity;
-          varying vec3 vNormalWorld;
-          varying vec3 vViewDir;
+  const material = useMemo(() => {
+    const base = new THREE.Color(accentColor);
+    const edge = base.clone().multiplyScalar(0.85);
+    const core = base.clone().lerp(new THREE.Color('#fff4e0'), 0.65);
 
-          void main() {
-            float ndotv = abs(dot(normalize(vNormalWorld), normalize(vViewDir)));
-            float fresnel = pow(1.0 - ndotv, 4.2);
-            float dirMask = smoothstep(-0.35, 0.85, dot(normalize(vNormalWorld), uLightDir));
-            float glow = fresnel * (0.35 + 0.65 * dirMask);
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uLightDir: { value: new THREE.Vector3(...lightDir).normalize() },
+        uCore: { value: core },
+        uEdge: { value: edge },
+        uIntensity: { value: intensity },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalWorld;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vNormalWorld = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - worldPos.xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uLightDir;
+        uniform vec3 uCore;
+        uniform vec3 uEdge;
+        uniform float uIntensity;
+        varying vec3 vNormalWorld;
+        varying vec3 vViewDir;
 
-            vec3 col = mix(uEdge, uCore, smoothstep(0.4, 0.95, glow));
-            gl_FragColor = vec4(col * glow * uIntensity, glow * 0.85);
-          }
-        `,
-      }),
-    [lightDir, intensity],
-  );
+        void main() {
+          float ndotv = abs(dot(normalize(vNormalWorld), normalize(vViewDir)));
+          float fresnel = pow(1.0 - ndotv, 4.2);
+          float dirMask = smoothstep(-0.35, 0.85, dot(normalize(vNormalWorld), uLightDir));
+          float glow = fresnel * (0.35 + 0.65 * dirMask);
+
+          vec3 col = mix(uEdge, uCore, smoothstep(0.4, 0.95, glow));
+          gl_FragColor = vec4(col * glow * uIntensity, glow * 0.85);
+        }
+      `,
+    });
+  }, [lightDir, accentColor, intensity]);
 
   useEffect(() => () => material.dispose(), [material]);
 
@@ -88,13 +92,26 @@ function HollowGeometricSphere({
   radius,
   detail,
   lightDir,
+  accentColor,
   ringCount = 2,
 }: {
   radius: number;
   detail: number;
   lightDir: [number, number, number];
+  accentColor: string;
   ringCount?: number;
 }) {
+  const palette = useMemo(() => {
+    const base = new THREE.Color(accentColor);
+    return {
+      outerWire: base.clone().lerp(new THREE.Color('#ffffff'), 0.2).getStyle(),
+      innerWire: base.clone().multiplyScalar(0.65).getStyle(),
+      node: base.clone().lerp(new THREE.Color('#fff5e6'), 0.7).getStyle(),
+      ring: base.clone().lerp(new THREE.Color('#ffffff'), 0.25).getStyle(),
+      emissive: base.clone().multiplyScalar(0.45).getStyle(),
+    };
+  }, [accentColor]);
+
   const { outerEdges, innerEdges, nodePositions, debris } = useMemo(() => {
     const outerGeo = new THREE.IcosahedronGeometry(radius, detail);
     const innerGeo = new THREE.IcosahedronGeometry(radius * 0.72, Math.max(1, detail - 1));
@@ -153,12 +170,12 @@ function HollowGeometricSphere({
     <group>
       {/* Outer hollow geometric wireframe */}
       <lineSegments geometry={outerEdges}>
-        <lineBasicMaterial color="#ff8a3c" transparent opacity={0.34} depthWrite={false} />
+        <lineBasicMaterial color={palette.outerWire} transparent opacity={0.34} depthWrite={false} />
       </lineSegments>
 
       {/* Secondary inner lattice inside the hollow core */}
       <lineSegments geometry={innerEdges} rotation={[0.45, 0.3, 0.2]}>
-        <lineBasicMaterial color="#b84d18" transparent opacity={0.22} depthWrite={false} />
+        <lineBasicMaterial color={palette.innerWire} transparent opacity={0.22} depthWrite={false} />
       </lineSegments>
 
       {/* Subtle vertex intersection points */}
@@ -168,7 +185,7 @@ function HollowGeometricSphere({
         </bufferGeometry>
         <pointsMaterial
           size={0.055}
-          color="#ffc285"
+          color={palette.node}
           transparent
           opacity={0.75}
           depthWrite={false}
@@ -180,7 +197,7 @@ function HollowGeometricSphere({
       {Array.from({ length: ringCount }).map((_, i) => (
         <mesh key={i} rotation={[1.25 + i * 0.22, -0.35 + i * 0.4, 0.2]}>
           <torusGeometry args={[radius * (1.14 + i * 0.14), 0.009, 8, 180]} />
-          <meshBasicMaterial color="#ff964f" transparent opacity={0.28 - i * 0.08} depthWrite={false} />
+          <meshBasicMaterial color={palette.ring} transparent opacity={0.28 - i * 0.08} depthWrite={false} />
         </mesh>
       ))}
 
@@ -192,14 +209,14 @@ function HollowGeometricSphere({
             color="#1a120d"
             roughness={0.75}
             metalness={0.3}
-            emissive="#7a2c08"
+            emissive={palette.emissive}
             emissiveIntensity={0.4}
           />
         </mesh>
       ))}
 
       {/* Translucent atmospheric glow rim */}
-      <AtmosphericHalo radius={radius * 1.01} lightDir={lightDir} />
+      <AtmosphericHalo radius={radius * 1.01} lightDir={lightDir} accentColor={accentColor} />
     </group>
   );
 }
@@ -209,10 +226,12 @@ function CornerSphereRig({
   motion,
   reducedMotion,
   lowQuality,
+  accentColor,
 }: {
   motion: MutableRefObject<MotionState>;
   reducedMotion: boolean;
   lowQuality: boolean;
+  accentColor: string;
 }) {
   const topRightRef = useRef<THREE.Group>(null);
   const bottomLeftRef = useRef<THREE.Group>(null);
@@ -274,19 +293,43 @@ function CornerSphereRig({
   return (
     <>
       <group ref={topRightRef} position={[5.4, 3.65, -1.2]}>
-        <HollowGeometricSphere radius={4.35} detail={detail} lightDir={[-0.75, -0.55, 0.35]} ringCount={2} />
+        <HollowGeometricSphere
+          radius={4.35}
+          detail={detail}
+          lightDir={[-0.75, -0.55, 0.35]}
+          accentColor={accentColor}
+          ringCount={2}
+        />
       </group>
 
       <group ref={bottomLeftRef} position={[-5.3, -3.75, -1.8]}>
-        <HollowGeometricSphere radius={4.05} detail={detail} lightDir={[0.7, 0.65, 0.3]} ringCount={1} />
+        <HollowGeometricSphere
+          radius={4.05}
+          detail={detail}
+          lightDir={[0.7, 0.65, 0.3]}
+          accentColor={accentColor}
+          ringCount={1}
+        />
       </group>
     </>
   );
 }
 
 /** Atmospheric drifting ember dust suspended in the fog. */
-function AtmosphericDust({ count, reducedMotion }: { count: number; reducedMotion: boolean }) {
+function AtmosphericDust({
+  count,
+  reducedMotion,
+  accentColor,
+}: {
+  count: number;
+  reducedMotion: boolean;
+  accentColor: string;
+}) {
   const ref = useRef<THREE.Points>(null);
+  const dustColor = useMemo(
+    () => new THREE.Color(accentColor).lerp(new THREE.Color('#ffffff'), 0.3).getStyle(),
+    [accentColor],
+  );
   const { positions, speeds } = useMemo(() => {
     const p = new Float32Array(count * 3);
     const s = new Float32Array(count);
@@ -319,7 +362,7 @@ function AtmosphericDust({ count, reducedMotion }: { count: number; reducedMotio
       </bufferGeometry>
       <pointsMaterial
         size={0.045}
-        color="#ff9b52"
+        color={dustColor}
         transparent
         opacity={0.5}
         depthWrite={false}
@@ -409,13 +452,22 @@ export default function ManifestoScene({
 
       {/* Atmospheric corner lighting */}
       <ambientLight intensity={0.14} color="#3d1d0e" />
-      <pointLight position={[4.5, 3.2, 1.5]} intensity={24} distance={18} decay={2} color="#ff7a22" />
-      <pointLight position={[-4.5, -3.2, 1.5]} intensity={18} distance={18} decay={2} color="#ff6a1a" />
-      <directionalLight position={[0, 6, -5]} intensity={1.2} color="#ff944d" />
+      <pointLight position={[4.5, 3.2, 1.5]} intensity={24} distance={18} decay={2} color={accentColor} />
+      <pointLight position={[-4.5, -3.2, 1.5]} intensity={18} distance={18} decay={2} color={accentColor} />
+      <directionalLight position={[0, 6, -5]} intensity={1.2} color={accentColor} />
 
       <ScrollSync motion={motion} trigger={scrollTrigger} reducedMotion={reducedMotion} />
-      <CornerSphereRig motion={motion} reducedMotion={reducedMotion} lowQuality={lowQuality} />
-      <AtmosphericDust count={lowQuality ? 45 : 110} reducedMotion={reducedMotion} />
+      <CornerSphereRig
+        motion={motion}
+        reducedMotion={reducedMotion}
+        lowQuality={lowQuality}
+        accentColor={accentColor}
+      />
+      <AtmosphericDust
+        count={lowQuality ? 45 : 110}
+        reducedMotion={reducedMotion}
+        accentColor={accentColor}
+      />
 
       {post && (
         <EffectComposer multisampling={4}>

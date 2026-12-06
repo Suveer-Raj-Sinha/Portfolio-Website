@@ -1,19 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { playSlideSound } from '../utils/audio';
-import { featuredProjects } from '../data/projects';
 
 export const SLIDES = [
   { id: 'hero', label: 'Hero', num: '01' },
   { id: 'manifesto', label: 'Manifesto', num: '02' },
   { id: 'skills', label: 'Skills', num: '03' },
-  ...featuredProjects.map((p, idx) => ({
-    id: `project-${idx}`,
-    label: p.name,
-    num: String(4 + idx).padStart(2, '0'),
-  })),
-  { id: 'about', label: 'About', num: String(4 + featuredProjects.length).padStart(2, '0') },
-  { id: 'journey', label: 'Journey', num: String(5 + featuredProjects.length).padStart(2, '0') },
-  { id: 'contact', label: 'Contact', num: String(6 + featuredProjects.length).padStart(2, '0') },
+  { id: 'projects', label: 'Projects', num: '04' },
+  { id: 'about', label: 'About', num: '05' },
+  { id: 'journey', label: 'Journey', num: '06' },
+  { id: 'contact', label: 'Contact', num: '07' },
 ];
 
 export function SlideRail() {

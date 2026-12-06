@@ -6,7 +6,7 @@ export function Skills() {
   return (
     <section
       id="skills"
-      // Removed: lg:aspect-video, lg:max-h-screen, overflow-hidden, bg-[#050302].
+      // Removed: lg:aspect-video, lg:max-h-screen, overflow-hidden, bg-ink.
       // The 16:9 box made the section shorter than the screen on tall/narrow windows
       // and clipped the orbit; the solid background drew a visible block.
       // overflow-x-clip prevents sideways scroll but lets glows bleed up/down.

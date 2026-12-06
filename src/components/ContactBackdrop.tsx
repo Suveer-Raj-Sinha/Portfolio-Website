@@ -121,16 +121,16 @@ export function ContactBackdrop({ activeIntent }: ContactBackdropProps) {
       >
         <defs>
           <radialGradient id="contactBeaconFade" cx="73%" cy="50%" r="52%">
-            <stop offset="0%" stopColor="rgba(255, 122, 28, 0.65)" />
-            <stop offset="55%" stopColor="rgba(255, 122, 28, 0.24)" />
-            <stop offset="100%" stopColor="rgba(255, 122, 28, 0.04)" />
+            <stop offset="0%" stopColor="color-mix(in srgb, var(--color-accent) 65%, transparent)" />
+            <stop offset="55%" stopColor="color-mix(in srgb, var(--color-accent) 24%, transparent)" />
+            <stop offset="100%" stopColor="color-mix(in srgb, var(--color-accent) 4%, transparent)" />
           </radialGradient>
 
           <linearGradient id="contactBeamGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(255, 122, 28, 0.08)" />
-            <stop offset="45%" stopColor="rgba(255, 122, 28, 0.45)" />
-            <stop offset="75%" stopColor="rgba(255, 241, 214, 0.6)" />
-            <stop offset="100%" stopColor="rgba(255, 122, 28, 0.1)" />
+            <stop offset="0%" stopColor="color-mix(in srgb, var(--color-accent) 8%, transparent)" />
+            <stop offset="45%" stopColor="color-mix(in srgb, var(--color-accent) 45%, transparent)" />
+            <stop offset="75%" stopColor="color-mix(in srgb, var(--color-hot) 60%, transparent)" />
+            <stop offset="100%" stopColor="color-mix(in srgb, var(--color-accent) 10%, transparent)" />
           </linearGradient>
 
           {/* Elliptical orbit path for traveling data packet 1 */}
@@ -182,13 +182,13 @@ export function ContactBackdrop({ activeIntent }: ContactBackdropProps) {
         <use
           href="#contactOrbitPathA"
           fill="none"
-          stroke="rgba(255, 122, 28, 0.45)"
+          stroke="color-mix(in srgb, var(--color-accent) 45%, transparent)"
           strokeWidth="1.25"
         />
         <use
           href="#contactOrbitPathB"
           fill="none"
-          stroke="rgba(244, 239, 230, 0.24)"
+          stroke="color-mix(in srgb, var(--color-text) 24%, transparent)"
           strokeWidth="1.15"
           strokeDasharray="5 7"
         />
@@ -206,24 +206,24 @@ export function ContactBackdrop({ activeIntent }: ContactBackdropProps) {
         {!prefersReducedMotion && (
           <>
             <g>
-              <circle r="9" fill="rgba(255, 122, 28, 0.28)" />
-              <circle r="3.6" fill="#fff1d6" />
+              <circle r="9" fill="color-mix(in srgb, var(--color-accent) 28%, transparent)" />
+              <circle r="3.6" fill="var(--color-hot)" />
               <animateMotion dur="9s" repeatCount="indefinite">
                 <mpath href="#contactOrbitPathA" />
               </animateMotion>
             </g>
 
             <g>
-              <circle r="8" fill="rgba(255, 122, 28, 0.25)" />
-              <circle r="3.2" fill="var(--accent, #ff7a1c)" />
+              <circle r="8" fill="color-mix(in srgb, var(--color-accent) 25%, transparent)" />
+              <circle r="3.2" fill="var(--color-accent)" />
               <animateMotion dur="13s" repeatCount="indefinite">
                 <mpath href="#contactOrbitPathB" />
               </animateMotion>
             </g>
 
             <g>
-              <circle r="8" fill="rgba(255, 241, 214, 0.24)" />
-              <circle r="3.2" fill="#fff1d6" />
+              <circle r="8" fill="color-mix(in srgb, var(--color-hot) 24%, transparent)" />
+              <circle r="3.2" fill="var(--color-hot)" />
               <animateMotion dur="4.2s" repeatCount="indefinite">
                 <mpath href="#contactConduitPath" />
               </animateMotion>

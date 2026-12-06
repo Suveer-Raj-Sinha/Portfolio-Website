@@ -293,7 +293,7 @@ export function FilterDrawer({
                     onMouseEnter={playHoverSound}
                     className={`text-xs rounded-lg px-2.5 py-1.5 font-mono transition-all flex items-center gap-1.5 cursor-pointer border ${
                       isSelected
-                        ? 'bg-accent/20 border-accent text-accent font-medium shadow-[0_0_10px_rgba(229,160,75,0.2)]'
+                        ? 'bg-accent/20 border-accent text-accent font-medium shadow-[0_0_10px_color-mix(in_srgb,_var(--color-accent)_20%,_transparent)]'
                         : 'bg-panel border-line text-text-muted hover:border-line-strong hover:text-text'
                     }`}
                   >

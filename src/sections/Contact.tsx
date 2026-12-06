@@ -109,9 +109,9 @@ export function Contact() {
       >
         <defs>
           <radialGradient id="contactBeaconFade" cx="74%" cy="52%" r="48%">
-            <stop offset="0%" stopColor="rgba(255, 122, 28, 0.28)" />
-            <stop offset="55%" stopColor="rgba(255, 122, 28, 0.08)" />
-            <stop offset="100%" stopColor="rgba(255, 122, 28, 0)" />
+            <stop offset="0%" stopColor="color-mix(in srgb, var(--color-accent) 28%, transparent)" />
+            <stop offset="55%" stopColor="color-mix(in srgb, var(--color-accent) 8%, transparent)" />
+            <stop offset="100%" stopColor="color-mix(in srgb, var(--color-accent) 0%, transparent)" />
           </radialGradient>
         </defs>
 
@@ -150,7 +150,7 @@ export function Contact() {
           y1="760"
           x2="1360"
           y2="120"
-          stroke="rgba(255, 122, 28, 0.06)"
+          stroke="color-mix(in srgb, var(--color-accent) 6%, transparent)"
           strokeWidth="1"
           strokeDasharray="4 8" */}
       {/* </svg> */} 
@@ -186,7 +186,7 @@ export function Contact() {
               </p>
 
               {/* Unified Obsidian Email Command Dock */}
-              <div className="inline-flex flex-wrap sm:flex-nowrap items-stretch rounded-xl border border-white/14 bg-[#0b0806] shadow-[0_14px_34px_rgba(0,0,0,0.8)] overflow-hidden max-w-full mb-6">
+              <div className="inline-flex flex-wrap sm:flex-nowrap items-stretch rounded-xl border border-white/14 bg-panel shadow-[0_14px_34px_rgba(0,0,0,0.8)] overflow-hidden max-w-full mb-6">
                 <button
                   type="button"
                   onClick={handleCopyEmail}
@@ -195,7 +195,7 @@ export function Contact() {
                   aria-label="Copy email address to clipboard"
                 >
                   <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-                  <span className="font-mono text-xs sm:text-sm text-[#ebe4d8] group-hover:text-accent transition-colors truncate">
+                  <span className="font-mono text-xs sm:text-sm text-text group-hover:text-accent transition-colors truncate">
                     {profile.email}
                   </span>
                 </button>
@@ -219,7 +219,7 @@ export function Contact() {
                 <a
                   href={`mailto:${profile.email}`}
                   onMouseEnter={playHoverSound}
-                  className="px-4 py-3 border-l border-accent/40 bg-accent text-[#050302] mono-label text-[11px] font-bold tracking-wider uppercase hover:bg-[#ff9242] transition-colors flex items-center gap-1.5 shrink-0"
+                  className="px-4 py-3 border-l border-accent/40 bg-accent text-ink mono-label text-[11px] font-bold tracking-wider uppercase hover:bg-[#ff9242] transition-colors flex items-center gap-1.5 shrink-0"
                 >
                   <span>DIRECT MAIL</span>
                   <span aria-hidden="true">↗</span>
@@ -236,7 +236,7 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer"
                   onMouseEnter={playHoverSound}
-                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
+                  className="mono-label text-xs text-text/85 hover:text-accent transition-colors flex items-center gap-1"
                 >
                   <span>LinkedIn</span>
                   <span className="text-accent text-[10px]">↗</span>
@@ -246,7 +246,7 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer"
                   onMouseEnter={playHoverSound}
-                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
+                  className="mono-label text-xs text-text/85 hover:text-accent transition-colors flex items-center gap-1"
                 >
                   <span>GitHub</span>
                   <span className="text-accent text-[10px]">↗</span>
@@ -256,7 +256,7 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer"
                   onMouseEnter={playHoverSound}
-                  className="mono-label text-xs text-[#ebe4d8]/85 hover:text-accent transition-colors flex items-center gap-1"
+                  className="mono-label text-xs text-text/85 hover:text-accent transition-colors flex items-center gap-1"
                 >
                   <span>Resume</span>
                   <span className="text-accent text-[10px]">↗</span>
@@ -296,7 +296,7 @@ export function Contact() {
                 <div className="grid grid-cols-3 gap-2 text-[10px] font-mono bg-[#070504] border border-white/[0.07] rounded-lg p-2.5">
                   <div>
                     <span className="text-text-dim block text-[9px]">SLA</span>
-                    <span className="text-[#ebe4d8] font-medium">&lt; 24 HRS</span>
+                    <span className="text-text font-medium">&lt; 24 HRS</span>
                   </div>
                   <div className="border-x border-white/[0.07] px-2">
                     <span className="text-text-dim block text-[9px]">MODE</span>
@@ -304,7 +304,7 @@ export function Contact() {
                   </div>
                   <div className="pl-1">
                     <span className="text-text-dim block text-[9px]">STACK</span>
-                    <span className="text-[#ebe4d8] font-medium truncate block">
+                    <span className="text-text font-medium truncate block">
                       3D • FULL-STACK
                     </span>
                   </div>
@@ -331,14 +331,14 @@ export function Contact() {
                           onMouseEnter={playHoverSound}
                           className={`px-2.5 py-2 rounded-lg font-mono text-[11px] border transition-colors flex items-center justify-between cursor-pointer ${
                             active
-                              ? 'bg-accent border-[#fff1d6] text-[#050302] font-bold shadow-[0_0_16px_rgba(255,122,28,0.32)]'
-                              : 'bg-[#090605] border-white/10 text-text-muted hover:border-accent/50 hover:text-[#ebe4d8]'
+                              ? 'bg-accent border-[var(--color-hot)] text-ink font-bold shadow-[0_0_16px_color-mix(in_srgb,_var(--color-accent)_32%,_transparent)]'
+                              : 'bg-[#090605] border-white/10 text-text-muted hover:border-accent/50 hover:text-text'
                           }`}
                         >
                           <span>{item.label}</span>
                           <span
                             className={`text-[9px] ${
-                              active ? 'text-[#050302]/75' : 'text-text-dim'
+                              active ? 'text-ink/75' : 'text-text-dim'
                             }`}
                           >
                             {item.code}
@@ -363,7 +363,7 @@ export function Contact() {
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder="e.g. Alex Rivera — Engineering Lead"
-                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-[#ebe4d8] placeholder:text-text-dim/55 focus:outline-none transition-colors"
+                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-text placeholder:text-text-dim/55 focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -381,7 +381,7 @@ export function Contact() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={activePreset.placeholder}
-                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-[#ebe4d8] placeholder:text-text-dim/55 focus:outline-none transition-colors resize-none leading-relaxed"
+                    className="w-full rounded-lg bg-[#080604] border border-white/12 focus:border-accent px-3 py-2 text-xs font-mono text-text placeholder:text-text-dim/55 focus:outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
 
@@ -394,7 +394,7 @@ export function Contact() {
                   <button
                     type="submit"
                     onMouseEnter={playHoverSound}
-                    className="px-4 py-2 rounded-lg bg-accent hover:bg-[#ff9242] text-[#050302] mono-label text-[11px] font-bold tracking-wider uppercase transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(255,122,28,0.28)]"
+                    className="px-4 py-2 rounded-lg bg-accent hover:bg-[#ff9242] text-ink mono-label text-[11px] font-bold tracking-wider uppercase transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer shadow-[0_8px_22px_color-mix(in_srgb,_var(--color-accent)_28%,_transparent)]"
                   >
                     <span>TRANSMIT</span>
                     <span aria-hidden="true">↗</span>

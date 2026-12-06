@@ -218,8 +218,8 @@ export function Nav() {
         <div
           className={`absolute inset-x-0 top-0 transition-opacity duration-300 ${
             scrolled
-              ? 'h-20 bg-gradient-to-b from-[#050302]/95 via-[#050302]/80 to-transparent border-b border-white/[0.06]'
-              : 'h-24 bg-gradient-to-b from-[#050302]/90 via-[#050302]/45 to-transparent'
+              ? 'h-20 bg-gradient-to-b from-ink/95 via-ink/80 to-transparent border-b border-white/[0.06]'
+              : 'h-24 bg-gradient-to-b from-ink/90 via-ink/45 to-transparent'
           }`}
         />
 
@@ -244,7 +244,7 @@ export function Nav() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
               </span>
 
-              <span className="font-semibold tracking-[0.04em] text-sm sm:text-base text-[#ebe4d8] group-hover:text-accent transition-colors truncate">
+              <span className="font-semibold tracking-[0.04em] text-sm sm:text-base text-text group-hover:text-accent transition-colors truncate">
                 {profile.name}
               </span>
 
@@ -257,7 +257,7 @@ export function Nav() {
           {/* Right: Unified Command Dock + Resume Action */}
           <div className="pointer-events-auto flex items-center gap-2.5">
             {/* Unified Obsidian Utility Dock */}
-            <div className="flex items-center rounded-lg border border-white/12 bg-[#0a0705]/95 shadow-[0_10px_28px_rgba(0,0,0,0.75)] divide-x divide-white/10">
+            <div className="flex items-center rounded-lg border border-white/12 bg-panel/95 shadow-[0_10px_28px_rgba(0,0,0,0.75)] divide-x divide-white/10">
               {/* 1. Command Palette Trigger */}
               <button
                 type="button"
@@ -266,7 +266,7 @@ export function Nav() {
                   triggerOpenCommandPalette();
                 }}
                 onMouseEnter={playHoverSound}
-                className="flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 text-[#ebe4d8]/85 hover:text-accent hover:bg-white/[0.03] rounded-l-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 text-text/85 hover:text-accent hover:bg-white/[0.03] rounded-l-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
                 title="Open Command Palette (Ctrl+K)"
               >
                 <svg
@@ -296,7 +296,7 @@ export function Nav() {
                   triggerOpenTerminal();
                 }}
                 onMouseEnter={playHoverSound}
-                className="hidden sm:flex items-center gap-1.5 mono-label text-[11px] px-3 py-1.5 text-[#ebe4d8]/85 hover:text-accent hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+                className="hidden sm:flex items-center gap-1.5 mono-label text-[11px] px-3 py-1.5 text-text/85 hover:text-accent hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
                 title="Open Cyber Terminal Console"
               >
                 <span className="text-accent font-mono font-bold">&gt;_</span>
@@ -312,7 +312,7 @@ export function Nav() {
                     setThemeOpen((prev) => !prev);
                   }}
                   onMouseEnter={playHoverSound}
-                  className="flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 text-[#ebe4d8]/85 hover:text-accent hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+                  className="flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 text-text/85 hover:text-accent hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
                   title={`Active Theme: ${activeTheme.label}. Click to switch colorway.`}
                   aria-expanded={themeOpen}
                   aria-haspopup="true"
@@ -331,7 +331,7 @@ export function Nav() {
                 {/* Theme Dropdown HUD */}
                 {themeOpen && (
                   <div
-                    className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/15 bg-[#0c0806] shadow-[0_20px_48px_rgba(0,0,0,0.9)] p-1.5 z-60 font-mono text-xs"
+                    className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/15 bg-panel shadow-[0_20px_48px_rgba(0,0,0,0.9)] p-1.5 z-60 font-mono text-xs"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="px-2.5 py-1.5 text-[9px] text-text-dim border-b border-white/10 uppercase tracking-widest flex items-center justify-between">
@@ -348,7 +348,7 @@ export function Nav() {
                           className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer ${
                             activeTheme.id === t.id
                               ? 'bg-accent/20 text-accent font-semibold border border-accent/40'
-                              : 'text-text-muted hover:text-[#ebe4d8] hover:bg-white/[0.04] border border-transparent'
+                              : 'text-text-muted hover:text-text hover:bg-white/[0.04] border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -376,7 +376,7 @@ export function Nav() {
                 className={`flex items-center gap-1.5 mono-label text-[11px] px-2.5 sm:px-3 py-1.5 rounded-r-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent ${
                   soundOn
                     ? 'text-accent bg-accent/[0.08]'
-                    : 'text-text-muted hover:text-[#ebe4d8] hover:bg-white/[0.03]'
+                    : 'text-text-muted hover:text-text hover:bg-white/[0.03]'
                 }`}
                 title={soundOn ? 'Mute procedural audio' : 'Enable procedural audio'}
               >
@@ -407,7 +407,7 @@ export function Nav() {
               target="_blank"
               rel="noreferrer"
               onMouseEnter={playHoverSound}
-              className="hidden lg:inline-flex items-center gap-1.5 mono-label text-[11px] font-semibold tracking-wider uppercase rounded-lg border border-accent/55 bg-accent/12 px-3.5 py-1.5 text-accent hover:bg-accent hover:text-[#050302] transition-colors shadow-[0_6px_20px_rgba(0,0,0,0.6)]"
+              className="hidden lg:inline-flex items-center gap-1.5 mono-label text-[11px] font-semibold tracking-wider uppercase rounded-lg border border-accent/55 bg-accent/12 px-3.5 py-1.5 text-accent hover:bg-accent hover:text-ink transition-colors shadow-[0_6px_20px_rgba(0,0,0,0.6)]"
             >
               <span>Resume</span>
               <span aria-hidden="true">↗</span>
@@ -417,7 +417,7 @@ export function Nav() {
             <button
               ref={hamburgerRef}
               type="button"
-              className="lg:hidden w-9 h-9 flex flex-col justify-center items-center gap-[4px] rounded-lg border border-white/15 bg-[#0a0705] hover:border-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              className="lg:hidden w-9 h-9 flex flex-col justify-center items-center gap-[4px] rounded-lg border border-white/15 bg-panel hover:border-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
               onClick={() => {
                 playSelectSound();
                 setOpen(true);
@@ -426,8 +426,8 @@ export function Nav() {
               aria-expanded={open}
               aria-controls="mobile-nav"
             >
-              <span className="block w-4 h-px bg-[#ebe4d8] rounded-full" />
-              <span className="block w-4 h-px bg-[#ebe4d8] rounded-full" />
+              <span className="block w-4 h-px bg-text rounded-full" />
+              <span className="block w-4 h-px bg-text rounded-full" />
               <span className="block w-2.5 h-px bg-accent rounded-full self-start ml-[9px]" />
             </button>
           </div>
@@ -441,14 +441,14 @@ export function Nav() {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className="fixed inset-0 z-[55] bg-[#050302]/[0.98] flex flex-col px-6 pt-6 pb-8 lg:hidden overflow-y-auto"
+        className="fixed inset-0 z-[55] bg-ink/[0.98] flex flex-col px-6 pt-6 pb-8 lg:hidden overflow-y-auto"
         style={{ visibility: 'hidden', opacity: 0 }}
         onKeyDown={handleOverlayKeyDown}
       >
         <div className="flex justify-between items-center mb-auto">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span className="font-semibold tracking-tight text-lg text-[#ebe4d8] select-none">
+            <span className="font-semibold tracking-tight text-lg text-text select-none">
               {profile.name}
             </span>
           </div>
@@ -461,7 +461,7 @@ export function Nav() {
               setOpen(false);
             }}
             aria-label="Close navigation menu"
-            className="w-10 h-10 flex items-center justify-center rounded-lg border border-white/15 bg-[#0a0705] hover:border-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+            className="w-10 h-10 flex items-center justify-center rounded-lg border border-white/15 bg-panel hover:border-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
           >
             <svg
               viewBox="0 0 16 16"
@@ -494,7 +494,7 @@ export function Nav() {
               <span className="mono-label text-accent shrink-0 w-7">
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="text-[clamp(1.5rem,7vw,2.25rem)] font-semibold tracking-tight leading-none text-[#ebe4d8] group-hover:text-accent transition-colors">
+              <span className="text-[clamp(1.5rem,7vw,2.25rem)] font-semibold tracking-tight leading-none text-text group-hover:text-accent transition-colors">
                 {link.label}
               </span>
             </a>
@@ -550,7 +550,7 @@ export function Nav() {
                 setOpen(false);
                 triggerOpenCommandPalette();
               }}
-              className="mono-label text-xs border border-white/15 bg-[#0a0705] rounded-lg px-3.5 py-1.5 hover:border-accent hover:text-accent transition-colors"
+              className="mono-label text-xs border border-white/15 bg-panel rounded-lg px-3.5 py-1.5 hover:border-accent hover:text-accent transition-colors"
             >
               ⌘K Commands
             </button>
@@ -560,7 +560,7 @@ export function Nav() {
                 setOpen(false);
                 triggerOpenTerminal();
               }}
-              className="mono-label text-xs border border-white/15 bg-[#0a0705] rounded-lg px-3.5 py-1.5 hover:border-accent hover:text-accent transition-colors"
+              className="mono-label text-xs border border-white/15 bg-panel rounded-lg px-3.5 py-1.5 hover:border-accent hover:text-accent transition-colors"
             >
               &gt;_ Terminal
             </button>
@@ -570,7 +570,7 @@ export function Nav() {
               className={`mono-label text-xs border rounded-lg px-3.5 py-1.5 transition-colors ${
                 soundOn
                   ? 'border-accent text-accent bg-accent/10'
-                  : 'border-white/15 bg-[#0a0705] text-text-muted'
+                  : 'border-white/15 bg-panel text-text-muted'
               }`}
             >
               {soundOn ? 'Audio ON' : 'Audio OFF'}
@@ -579,7 +579,7 @@ export function Nav() {
               href={profile.resumeUrl}
               target="_blank"
               rel="noreferrer"
-              className="mono-label text-xs border border-accent/55 bg-accent/15 text-accent font-semibold rounded-lg px-3.5 py-1.5 text-center hover:bg-accent hover:text-[#050302] transition-colors ml-auto"
+              className="mono-label text-xs border border-accent/55 bg-accent/15 text-accent font-semibold rounded-lg px-3.5 py-1.5 text-center hover:bg-accent hover:text-ink transition-colors ml-auto"
             >
               Resume ↗
             </a>

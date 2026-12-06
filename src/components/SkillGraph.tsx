@@ -399,7 +399,7 @@ export function SkillGraph() {
               >
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-[#050302]' : 'bg-accent'
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-ink' : 'bg-accent'
                       }`}
                   />
 
@@ -410,7 +410,7 @@ export function SkillGraph() {
 
                 <span
                   className={`mono-label text-[10px] shrink-0 ${isSelected
-                    ? 'text-[#050302]/80 font-bold'
+                    ? 'text-ink/80 font-bold'
                     : 'text-text-muted/65'
                     }`}
                 >
@@ -485,7 +485,7 @@ export function SkillGraph() {
         <div className="skill-spec-card rounded-xl p-3.5 flex flex-col justify-between shrink-0 lg:h-[176px] overflow-hidden">
           <div className="flex items-start justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="p-2 rounded-lg bg-[#050302] border border-accent/45 flex items-center justify-center shrink-0">
+              <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
                 <MemoTechIcon
                   id={activeTech.iconId}
                   size={17}
@@ -493,7 +493,7 @@ export function SkillGraph() {
               </div>
 
               <div className="min-w-0">
-                <h3 className="font-semibold text-[#ebe4d8] text-sm leading-tight truncate">
+                <h3 className="font-semibold text-text text-sm leading-tight truncate">
                   {activeTech.name}
                 </h3>
 
@@ -509,7 +509,7 @@ export function SkillGraph() {
                   ? 'bg-accent/20 border-accent text-accent font-semibold'
                   : activeTech.status === 'dsa'
                     ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
-                    : 'bg-[#050302] border-white/10 text-text-muted'
+                    : 'bg-ink border-white/10 text-text-muted'
                   }`}
               >
                 {activeTech.statusLabel}
@@ -548,7 +548,7 @@ export function SkillGraph() {
                         350,
                       );
                     }}
-                    className="text-[10px] font-mono bg-accent/15 hover:bg-accent hover:text-[#050302] text-accent px-2 py-0.5 rounded border border-accent/40 transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-[10px] font-mono bg-accent/15 hover:bg-accent hover:text-ink text-accent px-2 py-0.5 rounded border border-accent/40 transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>{proj.name}</span>
                     <span className="opacity-75">[{proj.tag}]</span>
@@ -583,7 +583,7 @@ export function SkillGraph() {
 
           <span>
             AZIMUTH{' '}
-            <span className="text-[#ebe4d8]">
+            <span className="text-text">
               {String(activeSatelliteEntry?.angle ?? 0).padStart(3, '0')}°
             </span>
           </span>
@@ -648,7 +648,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={DIAL_RADIUS}
                 fill="none"
-                stroke="rgba(244, 239, 230, 0.1)"
+                stroke="color-mix(in srgb, var(--color-text) 10%, transparent)"
                 strokeWidth="0.9"
               />
 
@@ -661,10 +661,10 @@ export function SkillGraph() {
                     y2={t.y2}
                     stroke={
                       t.isCardinal
-                        ? 'rgba(255, 122, 28, 0.65)'
+                        ? 'color-mix(in srgb, var(--color-accent) 65%, transparent)'
                         : t.isMajor
-                          ? 'rgba(244, 239, 230, 0.28)'
-                          : 'rgba(244, 239, 230, 0.12)'
+                          ? 'color-mix(in srgb, var(--color-text) 28%, transparent)'
+                          : 'color-mix(in srgb, var(--color-text) 12%, transparent)'
                     }
                     strokeWidth={t.isCardinal ? 1.4 : 0.85}
                   />
@@ -675,7 +675,7 @@ export function SkillGraph() {
                       y={t.labelY}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="rgba(244, 239, 230, 0.42)"
+                      fill="color-mix(in srgb, var(--color-text) 42%, transparent)"
                       fontSize="8.5"
                       fontFamily="monospace"
                     >
@@ -690,7 +690,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={OUTER_ARC_RADIUS}
                 fill="none"
-                stroke="rgba(255, 122, 28, 0.2)"
+                stroke="color-mix(in srgb, var(--color-accent) 20%, transparent)"
                 strokeWidth="1"
                 strokeDasharray="2 7"
               />
@@ -700,7 +700,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={ORBIT_RADIUS}
                 fill="none"
-                stroke="rgba(244, 239, 230, 0.24)"
+                stroke="color-mix(in srgb, var(--color-text) 24%, transparent)"
                 strokeWidth="1.15"
               />
 
@@ -709,7 +709,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={88}
                 fill="none"
-                stroke="rgba(255, 122, 28, 0.42)"
+                stroke="color-mix(in srgb, var(--color-accent) 42%, transparent)"
                 strokeWidth="1.1"
                 strokeDasharray="4 6"
                 className="skill-astrolabe-spin"
@@ -720,7 +720,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={70}
                 fill="none"
-                stroke="rgba(244, 239, 230, 0.22)"
+                stroke="color-mix(in srgb, var(--color-text) 22%, transparent)"
                 strokeWidth="1"
                 strokeDasharray="16 6 2 6"
                 className="skill-astrolabe-spin-reverse"
@@ -731,7 +731,7 @@ export function SkillGraph() {
                 cy={ORBIT_CENTER}
                 r={54}
                 fill="none"
-                stroke="rgba(255, 122, 28, 0.5)"
+                stroke="color-mix(in srgb, var(--color-accent) 50%, transparent)"
                 strokeWidth="1.2"
                 strokeDasharray="28 12"
                 className="skill-astrolabe-spin"
@@ -749,7 +749,7 @@ export function SkillGraph() {
                         cy={group.hubPos.y}
                         r={35}
                         fill="none"
-                        stroke="rgba(244, 239, 230, 0.1)"
+                        stroke="color-mix(in srgb, var(--color-text) 10%, transparent)"
                         strokeWidth="0.75"
                         strokeDasharray="2 4"
                       />
@@ -761,7 +761,7 @@ export function SkillGraph() {
                             y1={group.hubPos.y}
                             x2={m.x}
                             y2={m.y}
-                            stroke="rgba(244, 239, 230, 0.13)"
+                            stroke="color-mix(in srgb, var(--color-text) 13%, transparent)"
                             strokeWidth="0.75"
                           />
 
@@ -769,7 +769,7 @@ export function SkillGraph() {
                             cx={m.x}
                             cy={m.y}
                             r={2.2}
-                            fill="rgba(255, 122, 28, 0.65)"
+                            fill="color-mix(in srgb, var(--color-accent) 65%, transparent)"
                           />
                         </g>
                       ))}
@@ -798,8 +798,8 @@ export function SkillGraph() {
                     y2={hubPos.y}
                     stroke={
                       isSelected
-                        ? 'var(--accent, #ff7a1c)'
-                        : 'rgba(244, 239, 230, 0.16)'
+                        ? 'var(--color-accent)'
+                        : 'color-mix(in srgb, var(--color-text) 16%, transparent)'
                     }
                     strokeWidth={isSelected ? 2.1 : 1}
                     strokeDasharray={isSelected ? 'none' : '3 5'}
@@ -817,8 +817,8 @@ export function SkillGraph() {
                     fill="none"
                     stroke={
                       isTechSelected
-                        ? '#fff1d6'
-                        : 'rgba(255, 122, 28, 0.48)'
+                        ? 'var(--color-hot)'
+                        : 'color-mix(in srgb, var(--color-accent) 48%, transparent)'
                     }
                     strokeWidth={isTechSelected ? 1.9 : 1.15}
                   />
@@ -830,9 +830,9 @@ export function SkillGraph() {
                   <g>
                     <circle
                       r="7"
-                      fill="rgba(255, 122, 28, 0.35)"
+                      fill="color-mix(in srgb, var(--color-accent) 35%, transparent)"
                     />
-                    <circle r="2.8" fill="#fff1d6" />
+                    <circle r="2.8" fill="var(--color-hot)" />
 
                     <animateMotion
                       dur="2.1s"
@@ -846,9 +846,9 @@ export function SkillGraph() {
                     <g>
                       <circle
                         r="7"
-                        fill="rgba(255, 241, 214, 0.32)"
+                        fill="color-mix(in srgb, var(--color-hot) 32%, transparent)"
                       />
-                      <circle r="2.6" fill="#fff1d6" />
+                      <circle r="2.6" fill="var(--color-hot)" />
 
                       <animateMotion
                         dur="2.5s"
@@ -865,9 +865,9 @@ export function SkillGraph() {
             {/* CORE STACK Sphere */}
 
             <div className="skill-astrolabe-sun skill-astrolabe-sun--sculpted skill-3d-sun absolute flex flex-col items-center justify-center w-22 h-22 rounded-full pointer-events-none">
-              <span className="w-2 h-2 rounded-full bg-[#fff1d6] shadow-[0_0_12px_var(--accent)] mb-1" />
+              <span className="w-2 h-2 rounded-full bg-[var(--color-hot)] shadow-[0_0_12px_var(--color-accent)] mb-1" />
 
-              <span className="mono-label text-[9px] font-bold text-[#ebe4d8] tracking-widest">
+              <span className="mono-label text-[9px] font-bold text-text tracking-widest">
                 {CENTER_NODE.label}
               </span>
 
@@ -914,7 +914,7 @@ export function SkillGraph() {
                   aria-label={`Inspect ${branch.label} orbit`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#050302]' : 'bg-accent'
+                    className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-ink' : 'bg-accent'
                       }`}
                   />
 

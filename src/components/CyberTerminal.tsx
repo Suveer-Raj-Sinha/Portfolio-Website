@@ -48,7 +48,7 @@ const THEME_STYLES: Record<
     input: 'caret-emerald-400',
   },
   amber: {
-    card: 'bg-[#0c0903]/95 border-amber-500/40 text-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.18)]',
+    card: 'bg-[#0c0903]/95 border-amber-500/40 text-amber-300 shadow-[0_0_30px_color-mix(in_srgb,_var(--color-accent)_18%,_transparent)]',
     titleBar: 'bg-[#1c1305]/60 border-amber-500/30 text-amber-400',
     accent: 'text-amber-400',
     prompt: 'text-amber-500',
@@ -69,7 +69,7 @@ const THEME_STYLES: Record<
     input: 'caret-fuchsia-400',
   },
   titanium: {
-    card: 'bg-[#09090b]/95 border-slate-500/40 text-slate-200 shadow-[0_0_30px_rgba(226,232,240,0.15)]',
+    card: 'bg-[#09090b]/95 border-slate-500/40 text-slate-200 shadow-[0_0_30px_color-mix(in_srgb,_var(--color-text)_15%,_transparent)]',
     titleBar: 'bg-[#18181d]/60 border-slate-500/30 text-slate-300',
     accent: 'text-slate-200',
     prompt: 'text-slate-200',

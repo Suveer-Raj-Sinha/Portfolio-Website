@@ -1,0 +1,75 @@
+[33mcommit 1b4f2d66c53a55125527fdf48b8a907a5b43b104[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Fri Dec 4 00:12:35 2026 +0530
+
+    Revert "updates"
+    
+    This reverts commit 1ae63baddc28ac070409e6299f4fe0de38341f7c.
+
+[33mcommit 1ae63baddc28ac070409e6299f4fe0de38341f7c[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Thu Dec 3 23:59:34 2026 +0530
+
+    updates
+
+[33mcommit 7ecc67805b978106bc2d2940b9abad3b56263b61[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Fri Oct 30 02:09:41 2026 +0530
+
+    feat: add multi-theme colorways, mobile responsiveness, and bundle optimizations
+    
+    - Add 6 sci-fi colorway presets (Amber, Cyber, Matrix, Synthwave, Titanium, Cobalt)
+    - Add top navigation theme switcher pill HUD with mobile menu integration
+    - Synchronize theme accent colors across CSS variables and HTML5 2D canvases
+    - Implement mobile responsiveness across sections, HUD cards, drawers, and terminals
+    - Extract case studies and configure Vite vendor chunking (bundle dropped to ~202 kB)
+    - Add PWA web app manifest and terminal resume/cv commands
+
+[33mcommit e53064fa8b2372bdb9a820bce2f379cc85277648[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Tue Oct 20 10:03:36 2026 +0530
+
+    updated manifesto
+
+[33mcommit b7a003c0c781c886833786dc954dcb9e21213dbd[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Sun Oct 18 14:32:36 2026 +0530
+
+    Updated projects section
+
+[33mcommit 861d41cec5e9cb9f2e0734903bf204f268a36024[m
+Merge: 5ce8355 d6670b9
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Sun Oct 18 13:43:15 2026 +0530
+
+    Updated skills section
+
+[33mcommit 5ce8355b154e583bcde67a9be9b1509647be00c6[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Sun Oct 18 13:41:18 2026 +0530
+
+    updated skills section
+
+[33mcommit d6670b904cdb05245b247735fc951ca5347db9e0[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Thu Oct 1 23:06:01 2026 +0530
+
+    Fix SlideRail navigation glitch
+
+[33mcommit b5d0a9b7fa01f174f2d9398110b70faac6fcb44d[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Fri Sep 11 03:12:35 2026 +0530
+
+    Added tesseract
+
+[33mcommit 051f5cb5a0053cca93a86338e73b4e18658c30a6[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Wed Sep 9 06:18:36 2026 +0530
+
+    feat: add interactive cyber terminal, mini-games, audio engine, HUD suite, and comprehensive README
+
+[33mcommit 850fe6fc566a2c3c7203f5f7ec6d5844a965e3a6[m
+Author: Suveer Raj Sinha <srs9431263720@gmail.com>
+Date:   Tue Sep 8 02:39:42 2026 +0530
+
+    first commit

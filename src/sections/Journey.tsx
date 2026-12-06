@@ -459,15 +459,15 @@ export function Journey() {
             x2="100%"
             y2="0%"
           >
-            <stop offset="0%" stopColor="rgba(255,122,28,0.18)" />
-            <stop offset="55%" stopColor="rgba(255,122,28,0.85)" />
-            <stop offset="100%" stopColor="#fff1d6" />
+            <stop offset="0%" stopColor="color-mix(in srgb, var(--color-accent) 18%, transparent)" />
+            <stop offset="55%" stopColor="color-mix(in srgb, var(--color-accent) 85%, transparent)" />
+            <stop offset="100%" stopColor="var(--color-hot)" />
           </linearGradient>
 
           <radialGradient id="journeyEngineCore">
-            <stop offset="0%" stopColor="#fff1d6" />
+            <stop offset="0%" stopColor="var(--color-hot)" />
             <stop offset="40%" stopColor="#ffb16b" />
-            <stop offset="100%" stopColor="#ff7a1c" stopOpacity="0" />
+            <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -487,7 +487,7 @@ export function Journey() {
           cy="860"
           r="940"
           fill="none"
-          stroke="rgba(255,122,28,0.12)"
+          stroke="color-mix(in srgb, var(--color-accent) 12%, transparent)"
           strokeWidth="1"
         /> */}
 
@@ -495,7 +495,7 @@ export function Journey() {
         <path
           d={FLIGHT_PATH_D}
           fill="none"
-          stroke="rgba(244,239,230,0.18)"
+          stroke="color-mix(in srgb, var(--color-text) 18%, transparent)"
           strokeWidth="1.3"
           strokeDasharray="5 8"
         />
@@ -519,7 +519,7 @@ export function Journey() {
             <circle
               key={index}
               r="1.5"
-              fill={index % 4 === 0 ? '#fff1d6' : '#ff7a1c'}
+              fill={index % 4 === 0 ? 'var(--color-hot)' : 'var(--color-accent)'}
               opacity="0"
             />
           ))}
@@ -550,16 +550,16 @@ export function Journey() {
                 fill="none"
                 stroke={
                   isCurrent
-                    ? 'rgba(255,241,214,0.65)'
-                    : 'rgba(255,122,28,0.35)'
+                    ? 'color-mix(in srgb, var(--color-hot) 65%, transparent)'
+                    : 'color-mix(in srgb, var(--color-accent) 35%, transparent)'
                 }
                 strokeWidth="1.1"
               />
 
               <circle
                 r={isCurrent ? 4.5 : 3.2}
-                fill={isCurrent ? '#fff1d6' : '#050302'}
-                stroke="#ff7a1c"
+                fill={isCurrent ? 'var(--color-hot)' : 'var(--color-ink)'}
+                stroke="var(--color-accent)"
                 strokeWidth="1.6"
               />
 
@@ -570,8 +570,8 @@ export function Journey() {
                   textAnchor={side === 'left' ? 'end' : 'start'}
                   fill={
                     isCurrent
-                      ? '#fff1d6'
-                      : 'rgba(244,239,230,0.52)'
+                      ? 'var(--color-hot)'
+                      : 'color-mix(in srgb, var(--color-text) 52%, transparent)'
                   }
                   fontSize={isCurrent ? '10' : '9'}
                   fontWeight={isCurrent ? '700' : '400'}
@@ -592,7 +592,7 @@ export function Journey() {
           cy={activeCoord.y}
           r="6"
           fill="none"
-          stroke="#fff1d6"
+          stroke="var(--color-hot)"
           strokeWidth="1.5"
           opacity="0"
         />
@@ -625,22 +625,22 @@ export function Journey() {
           <g className="journey-engine-flames">
             <path
               d="M -10 -6 L -40 -9 L -23 -6 L -40 -3 Z"
-              fill="#ff7a1c"
+              fill="var(--color-accent)"
               className="journey-plasma-flame"
             />
             <path
               d="M -10 6 L -40 9 L -23 6 L -40 3 Z"
-              fill="#ff7a1c"
+              fill="var(--color-accent)"
               className="journey-plasma-flame journey-plasma-flame--secondary"
             />
             <path
               d="M -11 -6 L -28 -6 L -17 -6 Z"
-              fill="#fff1d6"
+              fill="var(--color-hot)"
               opacity="0.95"
             />
             <path
               d="M -11 6 L -28 6 L -17 6 Z"
-              fill="#fff1d6"
+              fill="var(--color-hot)"
               opacity="0.95"
             />
           </g>
@@ -657,7 +657,7 @@ export function Journey() {
           <path
             d="M 30 0 L -7 -17 L -17 -15 L -10 0 L -17 15 L -7 17 Z"
             fill="#17110d"
-            stroke="#fff1d6"
+            stroke="var(--color-hot)"
             strokeWidth="1.2"
             strokeLinejoin="round"
           />
@@ -666,13 +666,13 @@ export function Journey() {
           <path
             d="M 10 -5 L -9 -14 L -4 -4 Z"
             fill="#382317"
-            stroke="#ff7a1c"
+            stroke="var(--color-accent)"
             strokeWidth="0.7"
           />
           <path
             d="M 10 5 L -9 14 L -4 4 Z"
             fill="#382317"
-            stroke="#ff7a1c"
+            stroke="var(--color-accent)"
             strokeWidth="0.7"
           />
 
@@ -680,7 +680,7 @@ export function Journey() {
           <path
             d="M 32 0 L 13 -5 L -11 -4 L -15 0 L -11 4 L 13 5 Z"
             fill="#d7c9b4"
-            stroke="#fff1d6"
+            stroke="var(--color-hot)"
             strokeWidth="1"
             strokeLinejoin="round"
           />
@@ -695,7 +695,7 @@ export function Journey() {
 
           <path
             d="M 18 0 L 10 -1.5 L 5 -1 L 12 0 Z"
-            fill="#fff1d6"
+            fill="var(--color-hot)"
             opacity="0.75"
           />
 
@@ -703,21 +703,21 @@ export function Journey() {
           <path
             d="M 8 -4 L -3 -8 M 8 4 L -3 8"
             fill="none"
-            stroke="#ff7a1c"
+            stroke="var(--color-accent)"
             strokeWidth="0.8"
           />
 
           {/* Navigation lights */}
           <g className="journey-navigation-lights">
-            <circle cx="-15" cy="-15" r="1.8" fill="#ff7a1c" />
-            <circle cx="-15" cy="15" r="1.8" fill="#fff1d6" />
+            <circle cx="-15" cy="-15" r="1.8" fill="var(--color-accent)" />
+            <circle cx="-15" cy="15" r="1.8" fill="var(--color-hot)" />
           </g>
 
           <circle
             cx="30"
             cy="0"
             r="1.5"
-            fill="#fff1d6"
+            fill="var(--color-hot)"
             className="journey-nose-light"
           />
         </g>

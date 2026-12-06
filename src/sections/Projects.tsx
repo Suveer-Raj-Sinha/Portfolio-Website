@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Reveal } from '../components/Reveal';
 import { Magnetic } from '../components/Magnetic';
-import { ProjectCardPreview } from '../components/ProjectCardPreview';
+import { ProjectViewport } from '../components/ProjectViewport';
 import { ProjectDrawer } from '../components/ProjectDrawer';
 import { projects, featuredProjects, type Project } from '../data/projects';
 import { playSelectSound } from '../utils/audio';
@@ -13,6 +13,49 @@ interface ProjectsProps {
 
 export function Projects({ onNavigateProjects }: ProjectsProps) {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [active, setActive] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useRef(false);
+  const total = featuredProjects.length;
+
+  const go = useCallback(
+    (i: number) => setActive(((i % total) + total) % total),
+    [total],
+  );
+
+  // Move the galaxy core a little per project (GalaxyScene listens for this)
+  useEffect(() => {
+    const nudges = [
+      { x: 0.0, y: 0.0 },
+      { x: -0.08, y: -0.1 },
+      { x: 0.07, y: 0.08 },
+    ];
+    const n = nudges[active % nudges.length];
+    window.dispatchEvent(new CustomEvent('galaxy:nudge', { detail: n }));
+    return () => {
+      window.dispatchEvent(new CustomEvent('galaxy:nudge', { detail: { x: 0, y: 0 } }));
+    };
+  }, [active]);
+
+  // Arrow keys switch projects while the section is on screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => (inView.current = e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    const onKey = (e: KeyboardEvent) => {
+      if (!inView.current || activeProject) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight') setActive((a) => (a + 1) % total);
+      if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + total) % total);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      io.disconnect();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [activeProject, total]);
 
   const handleGoToArchive = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -77,8 +120,9 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
         setActiveProject(found);
         const idx = featuredProjects.indexOf(found);
         if (idx !== -1) {
+          setActive(idx);
           setTimeout(() => {
-            document.getElementById(`project-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 150);
         }
         showToast(`Deep-linked: ${found.name} specs`, 'accent');
@@ -110,148 +154,200 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
     }
   }, [activeProject]);
 
-  return (
-    <section id="projects" className="relative">
-      {featuredProjects.map((project, i) => (
-        <article
-          key={project.name}
-          id={`project-${i}`}
-          className="snap-slide min-h-screen min-h-svh flex flex-col justify-center px-6 lg:pl-40 lg:pr-24 py-10 lg:py-14 relative"
-        >
-          {i === 0 && (
-            <Reveal>
-              <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <p className="mono-label text-accent mb-1">PORTFOLIO // FEATURED WORK</p>
-                  <h2 className="font-semibold tracking-tight text-[clamp(1.75rem,3.5vw,2.5rem)]">
-                    Selected work
-                  </h2>
-                </div>
-                <Magnetic
-                  as="a"
-                  href="/projects"
-                  onClick={handleGoToArchive}
-                  className="self-start sm:self-auto bg-panel-raised border border-accent/40 hover:border-accent text-accent px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 inline-flex items-center gap-2 group shadow-sm hover:shadow-[0_0_15px_rgba(229,160,75,0.2)]"
-                >
-                  <span>Explore All Projects ({projects.length})</span>
-                  <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-                </Magnetic>
-              </div>
-            </Reveal>
-          )}
+  const project = featuredProjects[active];
+  const rest = projects.filter((p) => !p.featured);
+  const num = (n: number) => String(n).padStart(2, '0');
 
-          <Reveal>
-            <div
-              className={`flex flex-col ${
-                i % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'
-              } gap-6 lg:gap-14 items-center`}
-            >
-              <ProjectCardPreview
-                image={project.image}
-                name={project.name}
-                badge={project.statusBadge}
-                onSelect={() => {
-                  playSelectSound();
-                  setActiveProject(project);
+  const openSpecs = () => {
+    playSelectSound();
+    setActiveProject(project);
+  };
+
+  return (
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="relative min-h-svh overflow-x-clip px-6 lg:pl-40 lg:pr-24 pt-24 pb-8 flex flex-col"
+    >
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] flex-1 flex flex-col">
+        {/* Header */}
+        <Reveal>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs tracking-[0.25em] text-accent">04</span>
+              <span className="font-mono text-xs tracking-[0.25em] text-text-muted">— SELECTED WORK</span>
+              <span
+                className="h-px w-40 hidden sm:block"
+                style={{
+                  background: 'linear-gradient(90deg, var(--color-accent), transparent)',
+                  opacity: 0.55,
                 }}
               />
+            </div>
+            <Magnetic
+              as="a"
+              href="/projects"
+              onClick={handleGoToArchive}
+              className="border border-accent/40 hover:border-accent bg-black/30 backdrop-blur-sm text-accent px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 inline-flex items-center gap-2 group"
+            >
+              <span>Explore all projects ({projects.length})</span>
+              <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+            </Magnetic>
+          </div>
+        </Reveal>
 
-              <div className="w-full lg:w-1/2">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="mono-label text-accent text-xs">SPEC // {project.index}</p>
-                  <span className="mono-label text-xs text-text-dim">
-                    0{i + 1} / 0{featuredProjects.length}
-                  </span>
-                </div>
-                <h3 className="font-semibold text-xl lg:text-3xl mb-1">{project.name}</h3>
-                <p className="text-text-muted text-xs mb-3">{project.category}</p>
-                <p className="text-text-muted text-sm leading-relaxed mb-5 max-w-lg">
-                  {project.description}
-                </p>
+        <div className="flex-1 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-6">
+          {/* LEFT: viewport + filmstrip */}
+          <div className="lg:col-span-7 min-w-0">
+            <ProjectViewport
+              image={project.image}
+              name={project.name}
+              activeKey={project.id}
+              badge={project.statusBadge}
+              sector={`${num(active + 1)} / ${num(total)}`}
+              onSelect={openSpecs}
+            />
 
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {(project.technologies || project.tech).map((t) => (
-                    <span
-                      key={t}
-                      className="mono-label text-xs border border-line rounded-full px-2.5 py-0.5"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <Magnetic
-                    as="button"
+            {/* Filmstrip */}
+            <div className="mt-4 grid grid-cols-4 gap-3" role="tablist" aria-label="Featured projects">
+              {featuredProjects.map((p, i) => {
+                const on = i === active;
+                return (
+                  <button
+                    key={p.id}
                     type="button"
+                    role="tab"
+                    aria-selected={on}
                     onClick={() => {
                       playSelectSound();
-                      setActiveProject(project);
+                      go(i);
                     }}
-                    className="bg-accent/15 border border-accent/60 hover:bg-accent text-accent hover:text-ink font-medium px-4 py-2 rounded-full text-xs transition-all duration-300 inline-flex items-center gap-2 cursor-pointer"
+                    className={`group relative h-16 rounded-lg overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
+                      on ? 'border-accent' : 'border-line/70 hover:border-accent/60'
+                    }`}
                   >
-                    <span>Architecture Specs</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </Magnetic>
+                    <img
+                      src={p.image}
+                      alt=""
+                      className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-300 ${
+                        on ? 'opacity-70' : 'opacity-35 group-hover:opacity-55'
+                      }`}
+                      loading="lazy"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                    <span className="absolute left-2.5 bottom-1.5 right-2 flex items-center justify-between font-mono text-[10px] tracking-wider">
+                      <span className={on ? 'text-accent' : 'text-text-muted'}>{num(i + 1)}</span>
+                      <span className="text-text truncate ml-2">{p.name}</span>
+                    </span>
+                    {on && <span className="absolute left-0 bottom-0 h-0.5 w-full bg-accent" />}
+                  </button>
+                );
+              })}
 
-                  {project.liveUrl && (
-                    <Magnetic
-                      href={project.liveUrl}
-                      className="bg-panel border border-line hover:border-accent text-text px-4 py-2 rounded-full text-xs hover:text-accent transition-colors inline-block"
-                    >
-                      Live demo ↗
-                    </Magnetic>
-                  )}
+              {/* Archive tile */}
+              <a
+                href="/projects"
+                onClick={handleGoToArchive}
+                className="group relative h-16 rounded-lg overflow-hidden border border-dashed border-line-strong hover:border-accent transition-colors flex items-center gap-2 px-2.5"
+              >
+                <span className="flex -space-x-2 shrink-0">
+                  {rest.slice(0, 2).map((p) => (
+                    <img
+                      key={p.id}
+                      src={p.image}
+                      alt=""
+                      className="w-8 h-8 rounded-full object-cover object-top border border-line-strong opacity-80"
+                      loading="lazy"
+                    />
+                  ))}
+                </span>
+                <span className="min-w-0 font-mono text-[10px] tracking-wider leading-tight">
+                  <span className="block text-accent">ARCHIVE</span>
+                  <span className="block text-text-muted truncate">
+                    {projects.length} builds &rarr;
+                  </span>
+                </span>
+              </a>
+            </div>
+          </div>
 
-                  <Magnetic
-                    href={project.codeUrl}
-                    className="border border-line-strong px-4 py-2 rounded-full text-xs text-text-muted hover:border-accent hover:text-accent transition-colors inline-block"
+          {/* RIGHT: spec panel */}
+          <div className="lg:col-span-5 min-w-0">
+            <div
+              key={project.id}
+              className="rounded-2xl border border-line/60 bg-black/40 backdrop-blur-md p-6 lg:p-7"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <p className="mono-label text-accent text-xs">SPEC // {num(active + 1)}</p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => go(active - 1)}
+                    aria-label="Previous project"
+                    className="w-8 h-8 rounded-full border border-line hover:border-accent text-text-muted hover:text-accent transition-colors cursor-pointer"
                   >
-                    View code
-                  </Magnetic>
-
-                  <Magnetic
-                    as="a"
-                    href="/projects"
-                    onClick={handleGoToArchive}
-                    className="border border-line hover:border-accent/60 text-text-muted hover:text-accent px-3.5 py-2 rounded-full text-xs transition-colors inline-flex items-center gap-1.5"
+                    &larr;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => go(active + 1)}
+                    aria-label="Next project"
+                    className="w-8 h-8 rounded-full border border-line hover:border-accent text-text-muted hover:text-accent transition-colors cursor-pointer"
                   >
-                    <span>All Projects ({projects.length})</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </Magnetic>
+                    &rarr;
+                  </button>
                 </div>
+              </div>
 
-                {i === featuredProjects.length - 1 && (
-                  <div className="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t border-line/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-panel/30 p-3 sm:p-3.5 rounded-xl border border-line/70">
-                    <div>
-                      <p className="text-[11px] font-mono text-accent font-semibold tracking-wider">
-                        FULL REPOSITORY DIRECTORY
-                      </p>
-                      <p className="text-xs text-text-muted">
-                        Explore all {projects.length} projects with search, stack filters & case studies.
-                      </p>
-                    </div>
-                    <Magnetic
-                      as="a"
-                      href="/projects"
-                      onClick={handleGoToArchive}
-                      className="shrink-0 bg-accent text-ink font-semibold px-4 py-1.5 rounded-full text-xs hover:bg-accent-hover transition-all"
-                    >
-                      Browse Archive &rarr;
-                    </Magnetic>
-                  </div>
+              <h3 className="font-semibold text-3xl lg:text-4xl tracking-tight">{project.name}</h3>
+              <p className="text-text-muted text-xs font-mono tracking-wide mt-1.5 mb-4">{project.category}</p>
+              <p className="text-text-muted text-sm leading-relaxed mb-5 line-clamp-5">{project.description}</p>
+
+              <div className="flex flex-wrap gap-1.5 mb-6">
+                {(project.technologies || project.tech).map((t) => (
+                  <span key={t} className="mono-label text-xs border border-line rounded-full px-2.5 py-0.5">
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Magnetic
+                  as="button"
+                  type="button"
+                  onClick={openSpecs}
+                  className="bg-accent text-ink font-semibold px-5 py-2.5 rounded-full text-xs hover:bg-accent-hover transition-colors inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Architecture Specs</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Magnetic>
+
+                {project.liveUrl && (
+                  <Magnetic
+                    href={project.liveUrl}
+                    className="border border-line-strong px-4 py-2.5 rounded-full text-xs text-text hover:border-accent hover:text-accent transition-colors inline-block"
+                  >
+                    Live demo ↗
+                  </Magnetic>
                 )}
+
+                <Magnetic
+                  href={project.codeUrl}
+                  aria-label={`${project.name} source code`}
+                  className="w-10 h-10 rounded-full border border-line hover:border-accent text-text-muted hover:text-accent transition-colors inline-flex items-center justify-center"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                </Magnetic>
               </div>
             </div>
-          </Reveal>
-        </article>
-      ))}
+          </div>
+        </div>
+      </div>
 
       {/* Slide-Over Deep-Dive Case Study Drawer */}
-      <ProjectDrawer
-        project={activeProject}
-        onClose={() => setActiveProject(null)}
-      />
+      <ProjectDrawer project={activeProject} onClose={() => setActiveProject(null)} />
     </section>
   );
 }

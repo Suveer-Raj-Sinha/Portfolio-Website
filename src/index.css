@@ -1,6 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Bebas+Neue&display=swap');
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 
 @theme {
   --font-display: 'Space Grotesk', system-ui, sans-serif;
@@ -21,6 +22,7 @@
 
 :root {
   color-scheme: dark;
+  --color-hot: color-mix(in srgb, var(--color-accent) 35%, white);
 }
 
 * {
@@ -43,7 +45,7 @@ html.no-snap body {
   scroll-behavior: smooth !important;
 }
 
-html:not(.no-snap) main > section:not(#projects),
+html:not(.no-snap) main > section,
 .snap-slide {
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -289,7 +291,6 @@ html[data-theme="cobalt"] {
    FONTS
 ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 
 /* =========================================
@@ -297,9 +298,9 @@ html[data-theme="cobalt"] {
 ========================================= */
 
 .monolith-hero {
-  --hero-orange: #ff762e;
-  --hero-white: #f4f1eb;
-  --hero-muted: rgba(244, 241, 235, 0.65);
+  --hero-orange: var(--color-accent);
+  --hero-white: var(--color-text);
+  --hero-muted: color-mix(in srgb, var(--color-text) 65%, transparent);
 
   position: relative;
   isolation: isolate;
@@ -314,7 +315,7 @@ html[data-theme="cobalt"] {
   padding: 38px 7vw 30px;
 
   overflow: hidden;
-  background: #090909;
+  background: var(--color-ink);
   color: var(--hero-white);
 }
 
@@ -333,7 +334,7 @@ html[data-theme="cobalt"] {
   inset: 0;
   z-index: -3;
   overflow: hidden;
-  background: #090909;
+  background: var(--color-ink);
 }
 
 .monolith-hero__background img {
@@ -359,13 +360,13 @@ html[data-theme="cobalt"] {
   background:
     radial-gradient(
       ellipse at 72% 48%,
-      rgba(255, 139, 66, 0.16) 0%,
-      rgba(255, 139, 66, 0.07) 24%,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 7%, transparent) 24%,
       transparent 55%
     ),
     radial-gradient(
       ellipse at 78% 80%,
-      rgba(190, 93, 38, 0.10) 0%,
+      color-mix(in srgb, var(--color-accent) 10%, transparent) 0%,
       transparent 48%
     );
 
@@ -406,17 +407,17 @@ html[data-theme="cobalt"] {
   background:
     linear-gradient(
       90deg,
-      rgba(5, 5, 5, 0.94) 0%,
-      rgba(5, 5, 5, 0.78) 25%,
-      rgba(5, 5, 5, 0.38) 53%,
-      rgba(5, 5, 5, 0.04) 100%
+      color-mix(in srgb, var(--color-ink) 94%, transparent) 0%,
+      color-mix(in srgb, var(--color-ink) 78%, transparent) 25%,
+      color-mix(in srgb, var(--color-ink) 38%, transparent) 53%,
+      color-mix(in srgb, var(--color-ink) 4%, transparent) 100%
     ),
     linear-gradient(
       0deg,
-      rgba(5, 5, 5, 0.68) 0%,
+      color-mix(in srgb, var(--color-ink) 68%, transparent) 0%,
       transparent 30%,
       transparent 75%,
-      rgba(5, 5, 5, 0.32) 100%
+      color-mix(in srgb, var(--color-ink) 32%, transparent) 100%
     );
 }
 
@@ -578,7 +579,7 @@ html[data-theme="cobalt"] {
 
 .monolith-hero__description p {
   margin: 0;
-  color: rgba(244, 241, 235, 0.76);
+  color: color-mix(in srgb, var(--color-text) 76%, transparent);
 
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(0.95rem, 1.15vw, 1.1rem);
@@ -628,11 +629,11 @@ html[data-theme="cobalt"] {
 
 .monolith-hero__button--primary {
   background: var(--hero-orange);
-  color: #111;
+  color: var(--color-ink);
 }
 
 .monolith-hero__button--primary:hover {
-  background: #ff925a;
+  background: var(--color-hot);
   transform: translateY(-3px);
 }
 
@@ -641,8 +642,8 @@ html[data-theme="cobalt"] {
 }
 
 .monolith-hero__button--secondary {
-  border-color: rgba(244, 241, 235, 0.3);
-  background: rgba(10, 10, 10, 0.15);
+  border-color: color-mix(in srgb, var(--color-text) 30%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 15%, transparent);
   color: var(--hero-white);
 }
 
@@ -663,7 +664,7 @@ html[data-theme="cobalt"] {
   justify-content: space-between;
   gap: 20px;
 
-  color: rgba(244, 241, 235, 0.5);
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
 
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.62rem;
@@ -696,7 +697,7 @@ html[data-theme="cobalt"] {
   bottom: 50%;
   z-index: 1;
 
-  color: rgba(244, 241, 235, 0.35);
+  color: color-mix(in srgb, var(--color-text) 35%, transparent);
 
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.65rem;
@@ -756,13 +757,13 @@ html[data-theme="cobalt"] {
     background:
       linear-gradient(
         90deg,
-        rgba(5, 5, 5, 0.88) 0%,
-        rgba(5, 5, 5, 0.65) 45%,
-        rgba(5, 5, 5, 0.2) 100%
+        color-mix(in srgb, var(--color-ink) 88%, transparent) 0%,
+        color-mix(in srgb, var(--color-ink) 65%, transparent) 45%,
+        color-mix(in srgb, var(--color-ink) 20%, transparent) 100%
       ),
       linear-gradient(
         0deg,
-        rgba(5, 5, 5, 0.8),
+        color-mix(in srgb, var(--color-ink) 80%, transparent),
         transparent 55%
       );
   }
@@ -787,14 +788,14 @@ html[data-theme="cobalt"] {
     background:
       linear-gradient(
         0deg,
-        #080808 0%,
-        rgba(8, 8, 8, 0.96) 12%,
-        rgba(8, 8, 8, 0.65) 48%,
-        rgba(8, 8, 8, 0.2) 100%
+        var(--color-ink) 0%,
+        color-mix(in srgb, var(--color-ink) 96%, transparent) 12%,
+        color-mix(in srgb, var(--color-ink) 65%, transparent) 48%,
+        color-mix(in srgb, var(--color-ink) 20%, transparent) 100%
       ),
       linear-gradient(
         90deg,
-        rgba(5, 5, 5, 0.35),
+        color-mix(in srgb, var(--color-ink) 35%, transparent),
         transparent
       );
   }
@@ -939,12 +940,12 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .manifesto-section {
-  --m-bg: var(--bg, #050302);
-  --m-text: var(--text, #f4efe6);
-  --m-muted: var(--text-muted, rgba(244, 239, 230, 0.68));
-  --m-accent: var(--accent, #f97316);
-  --m-line: var(--line, rgba(255, 255, 255, 0.06));
-  --m-line-strong: var(--line-strong, rgba(255, 255, 255, 0.16));
+  --m-bg: var(--color-ink);
+  --m-text: var(--color-text);
+  --m-muted: var(--color-text-muted);
+  --m-accent: var(--color-accent);
+  --m-line: var(--color-line);
+  --m-line-strong: var(--color-line-strong);
 
   background-color: var(--m-bg);
   color: var(--m-text);
@@ -954,7 +955,7 @@ html[data-theme="cobalt"] {
 /* Monumental condensed display typography */
 .manifesto-display {
   font-family: var(--font-display, 'Bebas Neue', sans-serif);
-  color: #e8e2d5;
+  color: var(--color-text);
   text-wrap: balance;
 }
 
@@ -974,7 +975,7 @@ html[data-theme="cobalt"] {
 
 /* Glassmorphic domain pills over the 3D atmospheric fog */
 .manifesto-pill {
-  background: rgba(12, 8, 6, 0.55);
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition:
@@ -987,7 +988,7 @@ html[data-theme="cobalt"] {
 .manifesto-pill:hover {
   border-color: var(--m-accent);
   color: var(--m-text);
-  background: rgba(249, 115, 22, 0.1);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   transform: translateY(-1px);
 }
 
@@ -1060,7 +1061,7 @@ html[data-theme="cobalt"] {
   .manifesto-crosshair::after {
     content: '';
     position: absolute;
-    background-color: rgba(244, 239, 230, 0.28);
+    background-color: color-mix(in srgb, var(--color-text) 28%, transparent);
   }
 
   .manifesto-crosshair::before {
@@ -1100,7 +1101,7 @@ html[data-theme="cobalt"] {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background-color: var(--m-bg, #050302);
+  background-color: var(--m-bg, var(--color-ink));
   z-index: 0;
 }
 
@@ -1108,9 +1109,9 @@ html[data-theme="cobalt"] {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(45% 50% at 88% 12%, rgba(255, 118, 34, 0.28), transparent 65%),
-    radial-gradient(45% 50% at 12% 88%, rgba(255, 110, 28, 0.22), transparent 65%),
-    var(--m-bg, #050302);
+    radial-gradient(45% 50% at 88% 12%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 65%),
+    radial-gradient(45% 50% at 12% 88%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 65%),
+    var(--m-bg, var(--color-ink));
 }
 
 .manifesto-bg-canvas {
@@ -1124,8 +1125,8 @@ html[data-theme="cobalt"] {
   inset: 0;
   background: radial-gradient(
     60% 70% at 32% 52%,
-    rgba(5, 3, 2, 0.68) 0%,
-    rgba(5, 3, 2, 0.25) 65%,
+    color-mix(in srgb, var(--color-ink) 68%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 25%, transparent) 65%,
     transparent 100%
   );
 }
@@ -1147,17 +1148,17 @@ html[data-theme="cobalt"] {
   overflow: visible;
 }
 
-/* Deep feather dissolving the bottom of Hero and top of Manifesto into #050302 */
+/* Deep feather dissolving the bottom of Hero and top of Manifesto into var(--color-ink) */
 .section-bridge-void {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(5, 3, 2, 0.72) 25%,
-    #050302 46%,
-    #050302 54%,
-    rgba(5, 3, 2, 0.72) 75%,
+    color-mix(in srgb, var(--color-ink) 72%, transparent) 25%,
+    var(--color-ink) 46%,
+    var(--color-ink) 54%,
+    color-mix(in srgb, var(--color-ink) 72%, transparent) 75%,
     transparent 100%
   );
 }
@@ -1171,14 +1172,14 @@ html[data-theme="cobalt"] {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--accent, #ff7a1c) 30%,
-    #fff1d6 50%,
-    var(--accent, #ff7a1c) 70%,
+    var(--color-accent) 30%,
+    var(--color-hot) 50%,
+    var(--color-accent) 70%,
     transparent 100%
   );
   box-shadow:
-    0 0 24px 2px var(--accent, #ff7a1c),
-    0 0 60px 6px rgba(255, 122, 28, 0.25);
+    0 0 24px 2px var(--color-accent),
+    0 0 60px 6px color-mix(in srgb, var(--color-accent) 25%, transparent);
   will-change: transform, opacity;
 }
 
@@ -1189,11 +1190,11 @@ html[data-theme="cobalt"] {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--accent, #ff7a1c) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 65%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(255, 122, 28, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 18%, transparent) 0%, transparent 70%);
   will-change: transform, opacity;
 }
 
@@ -1201,8 +1202,8 @@ html[data-theme="cobalt"] {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: #fff1d6;
-  box-shadow: 0 0 10px var(--accent, #ff7a1c);
+  background: var(--color-hot);
+  box-shadow: 0 0 10px var(--color-accent);
 }
 
 /* Vertical light conduit connecting 01 -> 02 */
@@ -1222,7 +1223,7 @@ html[data-theme="cobalt"] {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    var(--accent, #ff7a1c) 50%,
+    var(--color-accent) 50%,
     transparent 100%
   );
   will-change: transform, opacity;
@@ -1238,9 +1239,9 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .skills-section {
-  --s-bg: var(--bg, #050302);
-  --s-text: var(--text, #f4efe6);
-  --s-accent: var(--accent, #ff7a1c);
+  --s-bg: var(--color-ink);
+  --s-text: var(--color-text);
+  --s-accent: var(--color-accent);
   --s-line: rgba(255, 255, 255, 0.06);
 
   background-color: var(--s-bg);
@@ -1260,7 +1261,7 @@ html[data-theme="cobalt"] {
 
 .skills-display {
   font-family: var(--font-display, 'Bebas Neue', sans-serif);
-  color: #ebe4d8;
+  color: var(--color-text);
 }
 
 .skills-accent-line {
@@ -1282,16 +1283,16 @@ html[data-theme="cobalt"] {
   background:
     radial-gradient(
       38% 46% at 72% 52%,
-      rgba(255, 122, 28, 0.14) 0%,
-      rgba(255, 122, 28, 0.04) 48%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 4%, transparent) 48%,
       transparent 76%
     ),
     radial-gradient(
       36% 42% at 14% 86%,
-      rgba(255, 122, 28, 0.08) 0%,
+      color-mix(in srgb, var(--color-accent) 8%, transparent) 0%,
       transparent 70%
     ),
-    #050302;
+    var(--color-ink);
 }
 
 /* ==========================================================================
@@ -1310,12 +1311,12 @@ html[data-theme="cobalt"] {
 
 .skills-seam-top {
   top: 0;
-  background: linear-gradient(180deg, #050302 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--color-ink) 0%, transparent 100%);
 }
 
 .skills-seam-bottom {
   bottom: 0;
-  background: linear-gradient(0deg, #050302 0%, transparent 100%);
+  background: linear-gradient(0deg, var(--color-ink) 0%, transparent 100%);
 }
 
 /* ==========================================================================
@@ -1403,7 +1404,7 @@ html[data-theme="cobalt"] {
   .skills-crosshair::after {
     content: '';
     position: absolute;
-    background-color: rgba(244, 239, 230, 0.28);
+    background-color: color-mix(in srgb, var(--color-text) 28%, transparent);
   }
 
   .skills-crosshair::before {
@@ -1438,49 +1439,49 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .skill-domain-tab {
-  background: #0d0907;
+  background: var(--color-panel);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(244, 239, 230, 0.78);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
 }
 
 .skill-domain-tab:hover {
-  border-color: rgba(255, 122, 28, 0.55);
-  color: #ebe4d8;
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--color-text);
 }
 
 .skill-domain-tab.is-selected {
   background: var(--s-accent);
-  border-color: #fff1d6;
-  color: #050302;
-  box-shadow: 0 0 20px rgba(255, 122, 28, 0.35);
+  border-color: var(--color-hot);
+  color: var(--color-ink);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .skill-hud-panel {
-  background: #0b0806;
+  background: var(--color-panel);
   border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .skill-matrix-pill {
-  background: #120d0a;
+  background: var(--color-panel-raised);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(244, 239, 230, 0.8);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
 }
 
 .skill-matrix-pill:hover {
-  border-color: rgba(255, 122, 28, 0.6);
-  color: #ebe4d8;
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  color: var(--color-text);
 }
 
 .skill-matrix-pill.is-active {
-  background: rgba(255, 122, 28, 0.16);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
   border-color: var(--s-accent);
   color: var(--s-accent);
-  box-shadow: 0 0 14px rgba(255, 122, 28, 0.24);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 .skill-spec-card {
-  background: #0e0a07;
-  border: 1px solid rgba(255, 122, 28, 0.35);
+  background: var(--color-panel);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
 }
 
@@ -1525,8 +1526,8 @@ html[data-theme="cobalt"] {
   transform: translateZ(-16px);
   background: radial-gradient(
     circle,
-    rgba(255, 122, 28, 0.24) 0%,
-    rgba(255, 122, 28, 0.06) 46%,
+    color-mix(in srgb, var(--color-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 6%, transparent) 46%,
     transparent 74%
   );
   pointer-events: none;
@@ -1545,20 +1546,20 @@ html[data-theme="cobalt"] {
 
 .skill-armillary-ring--1 {
   inset: 14%;
-  border: 1.25px solid rgba(255, 122, 28, 0.48);
-  box-shadow: 0 0 22px rgba(255, 122, 28, 0.2);
+  border: 1.25px solid color-mix(in srgb, var(--color-accent) 48%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 20%, transparent);
   transform: translateZ(24px) rotateX(68deg) rotateY(-24deg);
 }
 
 .skill-armillary-ring--2 {
   inset: 19%;
-  border: 1.15px dashed rgba(244, 239, 230, 0.32);
+  border: 1.15px dashed color-mix(in srgb, var(--color-text) 32%, transparent);
   transform: translateZ(18px) rotateX(62deg) rotateY(36deg);
 }
 
 .skill-armillary-ring--3 {
   inset: 26%;
-  border: 1.15px solid rgba(255, 122, 28, 0.34);
+  border: 1.15px solid color-mix(in srgb, var(--color-accent) 34%, transparent);
   transform: translateZ(34px) rotateX(-58deg) rotateY(14deg);
 }
 
@@ -1573,9 +1574,9 @@ html[data-theme="cobalt"] {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(255, 122, 28, 0.45) 35%,
-    rgba(255, 241, 214, 0.7) 50%,
-    rgba(255, 122, 28, 0.45) 65%,
+    color-mix(in srgb, var(--color-accent) 45%, transparent) 35%,
+    color-mix(in srgb, var(--color-hot) 70%, transparent) 50%,
+    color-mix(in srgb, var(--color-accent) 45%, transparent) 65%,
     transparent 100%
   );
   transform: translateX(-50%) translateZ(28px) rotateX(-24deg);
@@ -1622,30 +1623,30 @@ html[data-theme="cobalt"] {
 .skill-astrolabe-sun {
   background: radial-gradient(
     circle at 34% 28%,
-    #4a2711 0%,
-    #1c0f08 48%,
-    #070403 100%
+    color-mix(in srgb, var(--color-accent) 22%, var(--color-ink)) 0%,
+    color-mix(in srgb, var(--color-accent) 9%, var(--color-ink)) 48%,
+    var(--color-ink) 100%
   );
-  border: 1px solid rgba(255, 122, 28, 0.78);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 78%, transparent);
   box-shadow:
-    -6px -6px 16px rgba(255, 155, 75, 0.16) inset,
+    -6px -6px 16px color-mix(in srgb, var(--color-accent) 16%, transparent) inset,
     8px 10px 20px rgba(0, 0, 0, 0.9) inset,
     0 18px 34px rgba(0, 0, 0, 0.85),
-    0 0 34px rgba(255, 122, 28, 0.36);
+    0 0 34px color-mix(in srgb, var(--color-accent) 36%, transparent);
 }
 
 .skill-astrolabe-sun--sculpted {
   background: radial-gradient(
     circle at 38% 35%,
-    rgba(38, 24, 14, 0.96) 0%,
-    rgba(10, 7, 5, 0.98) 68%,
-    #050302 100%
+    color-mix(in srgb, color-mix(in srgb, var(--color-accent) 19%, var(--color-ink)) 96%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 98%, transparent) 68%,
+    var(--color-ink) 100%
   );
-  border: 1.5px solid rgba(255, 122, 28, 0.72);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 72%, transparent);
   box-shadow:
-    inset 0 0 18px rgba(255, 122, 28, 0.35),
-    0 0 28px rgba(255, 122, 28, 0.35),
-    0 0 56px rgba(255, 122, 28, 0.14);
+    inset 0 0 18px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 0 56px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 .skill-3d-sun {
@@ -1664,11 +1665,11 @@ html[data-theme="cobalt"] {
 .skill-planet-node {
   background: linear-gradient(
     145deg,
-    #17100b 0%,
-    #090604 100%
+    var(--color-panel-raised) 0%,
+    var(--color-ink) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ebe4d8;
+  color: var(--color-text);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.82);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1689,22 +1690,22 @@ html[data-theme="cobalt"] {
 }
 
 .skill-planet-node:hover {
-  border-color: #fff1d6;
+  border-color: var(--color-hot);
   color: var(--s-accent);
   transform: translate(-50%, -50%) translateZ(52px) scale(1.06);
   box-shadow:
     0 16px 30px rgba(0, 0, 0, 0.88),
-    0 0 22px rgba(255, 122, 28, 0.45);
+    0 0 22px color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .skill-planet-node.is-selected {
   background: var(--s-accent);
-  border-color: #fff1d6;
-  color: #050302;
+  border-color: var(--color-hot);
+  color: var(--color-ink);
   transform: translate(-50%, -50%) translateZ(48px) scale(1.04);
   box-shadow:
     0 16px 30px rgba(0, 0, 0, 0.85),
-    0 0 28px rgba(255, 122, 28, 0.62);
+    0 0 28px color-mix(in srgb, var(--color-accent) 62%, transparent);
 }
 
 /* ==========================================================================
@@ -1712,9 +1713,9 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .skill-satellite-pill {
-  background: #0d0907;
-  border: 1px solid rgba(255, 122, 28, 0.36);
-  color: #ebe4d8;
+  background: var(--color-panel);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 36%, transparent);
+  color: var(--color-text);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.85);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1735,12 +1736,12 @@ html[data-theme="cobalt"] {
 
 .skill-satellite-pill:hover,
 .skill-satellite-pill.is-selected {
-  background: #1f1209;
-  border-color: #fff1d6;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-ink));
+  border-color: var(--color-hot);
   color: var(--s-accent);
   box-shadow:
     0 12px 24px rgba(0, 0, 0, 0.9),
-    0 0 18px rgba(255, 122, 28, 0.5);
+    0 0 18px color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
 /* ==========================================================================
@@ -1803,9 +1804,9 @@ html[data-theme="cobalt"] {
   height: clamp(6rem, 14vh, 10rem);
   background: linear-gradient(
     180deg,
-    rgba(5, 3, 2, 0) 0%,
-    rgba(5, 3, 2, 0.72) 58%,
-    #050302 100%
+    color-mix(in srgb, var(--color-ink) 0%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 72%, transparent) 58%,
+    var(--color-ink) 100%
   );
   pointer-events: none;
   z-index: 3; /* Above the R3F Canvas, below text if needed */
@@ -1834,14 +1835,14 @@ html[data-theme="cobalt"] {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(5, 3, 2, 0) 0%,
-    rgba(5, 3, 2, 0.28) 18%,
-    rgba(5, 3, 2, 0.68) 34%,
-    #050302 47%,
-    #050302 53%,
-    rgba(5, 3, 2, 0.68) 66%,
-    rgba(5, 3, 2, 0.28) 82%,
-    rgba(5, 3, 2, 0) 100%
+    color-mix(in srgb, var(--color-ink) 0%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 28%, transparent) 18%,
+    color-mix(in srgb, var(--color-ink) 68%, transparent) 34%,
+    var(--color-ink) 47%,
+    var(--color-ink) 53%,
+    color-mix(in srgb, var(--color-ink) 68%, transparent) 66%,
+    color-mix(in srgb, var(--color-ink) 28%, transparent) 82%,
+    color-mix(in srgb, var(--color-ink) 0%, transparent) 100%
   );
 }
 
@@ -1854,10 +1855,10 @@ html[data-theme="cobalt"] {
   height: 75%;
   background: radial-gradient(
     ellipse 78% 82% at 34% 64%,
-    #050302 28%,
-    rgba(5, 3, 2, 0.85) 54%,
-    rgba(5, 3, 2, 0.35) 78%,
-    rgba(5, 3, 2, 0) 100%
+    var(--color-ink) 28%,
+    color-mix(in srgb, var(--color-ink) 85%, transparent) 54%,
+    color-mix(in srgb, var(--color-ink) 35%, transparent) 78%,
+    color-mix(in srgb, var(--color-ink) 0%, transparent) 100%
   );
 }
 
@@ -1871,8 +1872,8 @@ html[data-theme="cobalt"] {
   transform: translateY(-50%);
   background: radial-gradient(
     ellipse 50% 100% at 50% 50%,
-    rgba(255, 122, 28, 0.28) 0%,
-    rgba(255, 122, 28, 0.06) 55%,
+    color-mix(in srgb, var(--color-accent) 28%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 6%, transparent) 55%,
     transparent 100%
   );
   transform-origin: center;
@@ -1883,19 +1884,19 @@ html[data-theme="cobalt"] {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 9999px;
-  border: 1px dashed rgba(255, 122, 28, 0.5);
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 50%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 22px rgba(255, 122, 28, 0.25);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .ms-bridge-node-core {
   width: 0.3rem;
   height: 0.3rem;
   border-radius: 9999px;
-  background-color: #fff1d6;
-  box-shadow: 0 0 10px var(--accent, #ff7a1c);
+  background-color: var(--color-hot);
+  box-shadow: 0 0 10px var(--color-accent);
 }
 
 .ms-bridge-track {
@@ -1920,7 +1921,7 @@ html[data-theme="cobalt"] {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(255, 122, 28, 0.7) 50%,
+    color-mix(in srgb, var(--color-accent) 70%, transparent) 50%,
     transparent 100%
   );
 }
@@ -1930,9 +1931,9 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .contact-section {
-  --c-bg: var(--bg, #050302);
-  --c-text: var(--text, #f4efe6);
-  --c-accent: var(--accent, #ff7a1c);
+  --c-bg: var(--color-ink);
+  --c-text: var(--color-text);
+  --c-accent: var(--color-accent);
   --c-line: rgba(255, 255, 255, 0.06);
 
   background-color: var(--c-bg);
@@ -1942,7 +1943,7 @@ html[data-theme="cobalt"] {
 
 .contact-display {
   font-family: var(--font-display, 'Bebas Neue', sans-serif);
-  color: #ebe4d8;
+  color: var(--color-text);
 }
 
 .contact-accent-line {
@@ -1959,17 +1960,17 @@ html[data-theme="cobalt"] {
   background:
     radial-gradient(
       48% 56% at 73% 50%,
-      rgba(255, 122, 28, 0.28) 0%,
-      rgba(255, 122, 28, 0.1) 46%,
+      color-mix(in srgb, var(--color-accent) 28%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 10%, transparent) 46%,
       transparent 76%
     ),
     radial-gradient(
       44% 50% at 18% 76%,
-      rgba(255, 122, 28, 0.18) 0%,
-      rgba(255, 122, 28, 0.05) 52%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 5%, transparent) 52%,
       transparent 76%
     ),
-    #050302;
+    var(--color-ink);
 }
 
 /* Cursor-reactive volumetric spotlight */
@@ -1982,8 +1983,8 @@ html[data-theme="cobalt"] {
   border-radius: 9999px;
   background: radial-gradient(
     circle,
-    rgba(255, 122, 28, 0.22) 0%,
-    rgba(255, 122, 28, 0.07) 42%,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 7%, transparent) 42%,
     transparent 72%
   );
   pointer-events: none;
@@ -1995,7 +1996,7 @@ html[data-theme="cobalt"] {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(244, 239, 230, 0.28) 1.15px, transparent 1.15px);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text) 28%, transparent) 1.15px, transparent 1.15px);
   background-size: 26px 26px;
   -webkit-mask-image: radial-gradient(
     ellipse 78% 72% at 55% 50%,
@@ -2021,7 +2022,7 @@ html[data-theme="cobalt"] {
   font-size: clamp(7rem, 22vw, 23rem);
   line-height: 0.85;
   letter-spacing: 0.04em;
-  color: rgba(255, 122, 28, 0.065);
+  color: color-mix(in srgb, var(--color-accent) 6.5%, transparent);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -2054,22 +2055,22 @@ html[data-theme="cobalt"] {
 
 .contact-gyro-ring--1 {
   inset: 12%;
-  border: 1.5px solid rgba(255, 122, 28, 0.52);
-  box-shadow: 0 0 24px rgba(255, 122, 28, 0.18);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 52%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 18%, transparent);
   transform: rotateX(68deg) rotateY(-22deg);
   animation: contact-gyro-spin-a 42s linear infinite;
 }
 
 .contact-gyro-ring--2 {
   inset: 20%;
-  border: 1.25px dashed rgba(244, 239, 230, 0.36);
+  border: 1.25px dashed color-mix(in srgb, var(--color-text) 36%, transparent);
   transform: rotateX(60deg) rotateY(34deg);
   animation: contact-gyro-spin-b 56s linear infinite reverse;
 }
 
 .contact-gyro-ring--3 {
   inset: 28%;
-  border: 1.25px solid rgba(255, 122, 28, 0.42);
+  border: 1.25px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
   transform: rotateX(-58deg) rotateY(16deg);
 }
 
@@ -2077,8 +2078,8 @@ html[data-theme="cobalt"] {
   position: absolute;
   inset: 22%;
   border-radius: 9999px;
-  border: 2px solid rgba(255, 241, 214, 0.75);
-  box-shadow: 0 0 34px rgba(255, 122, 28, 0.55);
+  border: 2px solid color-mix(in srgb, var(--color-hot) 75%, transparent);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--color-accent) 55%, transparent);
   opacity: 0;
   pointer-events: none;
 }
@@ -2120,7 +2121,7 @@ html[data-theme="cobalt"] {
   left: 0;
   right: 0;
   height: 4rem;
-  background: linear-gradient(180deg, #050302 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--color-ink) 0%, transparent 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -2205,7 +2206,7 @@ html[data-theme="cobalt"] {
   .contact-crosshair::after {
     content: '';
     position: absolute;
-    background-color: rgba(244, 239, 230, 0.28);
+    background-color: color-mix(in srgb, var(--color-text) 28%, transparent);
   }
 
   .contact-crosshair::before {
@@ -2239,13 +2240,13 @@ html[data-theme="cobalt"] {
 .contact-console {
   background: linear-gradient(
     160deg,
-    rgba(16, 11, 8, 0.52) 0%,
-    rgba(8, 6, 4, 0.64) 100%
+    color-mix(in srgb, color-mix(in srgb, var(--color-accent) 8%, var(--color-ink)) 52%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 64%, transparent) 100%
   );
-  border: 1px solid rgba(255, 122, 28, 0.38);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 38%, transparent);
   box-shadow:
     0 24px 56px rgba(0, 0, 0, 0.75),
-    0 0 42px rgba(255, 122, 28, 0.14);
+    0 0 42px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 
@@ -2256,9 +2257,9 @@ html[data-theme="cobalt"] {
    ========================================================================== */
 
 .journey-section {
-  --j-bg: var(--bg, #050302);
-  --j-text: var(--text, #f4efe6);
-  --j-accent: var(--accent, #ff7a1c);
+  --j-bg: var(--color-ink);
+  --j-text: var(--color-text);
+  --j-accent: var(--color-accent);
   --j-line: rgba(255, 255, 255, 0.06);
 
   position: relative;
@@ -2280,7 +2281,7 @@ html[data-theme="cobalt"] {
 
 .journey-display {
   font-family: var(--font-display, 'Bebas Neue', sans-serif);
-  color: #ebe4d8;
+  color: var(--color-text);
 }
 
 .journey-accent-line {
@@ -2304,16 +2305,16 @@ html[data-theme="cobalt"] {
   background:
     radial-gradient(
       48% 54% at 82% 22%,
-      rgba(255, 122, 28, 0.2),
-      rgba(255, 122, 28, 0.06) 48%,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      color-mix(in srgb, var(--color-accent) 6%, transparent) 48%,
       transparent 76%
     ),
     radial-gradient(
       46% 50% at 14% 84%,
-      rgba(255, 122, 28, 0.14),
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
       transparent 72%
     ),
-    #050302;
+    var(--color-ink);
 }
 
 .journey-cursor-spotlight {
@@ -2325,8 +2326,8 @@ html[data-theme="cobalt"] {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 122, 28, 0.16),
-    rgba(255, 122, 28, 0.04) 42%,
+    color-mix(in srgb, var(--color-accent) 16%, transparent),
+    color-mix(in srgb, var(--color-accent) 4%, transparent) 42%,
     transparent 72%
   );
   pointer-events: none;
@@ -2340,7 +2341,7 @@ html[data-theme="cobalt"] {
   z-index: 0;
   pointer-events: none;
   background-image: radial-gradient(
-    rgba(244, 239, 230, 0.2) 1px,
+    color-mix(in srgb, var(--color-text) 20%, transparent) 1px,
     transparent 1px
   );
   background-size: 28px 28px;
@@ -2434,7 +2435,7 @@ html[data-theme="cobalt"] {
 .journey-particle-trail {
   pointer-events: none;
   filter: drop-shadow(
-    0 0 3px rgba(255, 122, 28, 0.7)
+    0 0 3px color-mix(in srgb, var(--color-accent) 70%, transparent)
   );
 }
 
@@ -2453,7 +2454,7 @@ html[data-theme="cobalt"] {
   transform-origin: left center;
   animation: journey-plasma-flicker 0.16s ease-in-out infinite alternate;
   filter: drop-shadow(
-    0 0 4px rgba(255, 122, 28, 0.9)
+    0 0 4px color-mix(in srgb, var(--color-accent) 90%, transparent)
   );
 }
 
@@ -2466,7 +2467,7 @@ html[data-theme="cobalt"] {
 }
 
 .journey-nose-light {
-  filter: drop-shadow(0 0 4px #fff1d6);
+  filter: drop-shadow(0 0 4px var(--color-hot));
 }
 
 @keyframes journey-engine-pulse {
@@ -2547,9 +2548,9 @@ html[data-theme="cobalt"] {
   align-items: center;
   gap: 0.55rem;
   padding: 0.65rem 0.85rem;
-  border: 1px solid rgba(255, 122, 28, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
   border-radius: 0.7rem;
-  background: rgba(11, 8, 6, 0.82);
+  background: color-mix(in srgb, var(--color-ink) 82%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -2572,8 +2573,8 @@ html[data-theme="cobalt"] {
   padding: 0.55rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.7rem;
-  background: rgba(11, 8, 6, 0.75);
-  color: #ebe4d8;
+  background: color-mix(in srgb, var(--color-ink) 75%, transparent);
+  color: var(--color-text);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -2611,8 +2612,8 @@ html[data-theme="cobalt"] {
   padding: 0.42rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.45rem;
-  background: rgba(11, 8, 6, 0.7);
-  color: rgba(244, 239, 230, 0.55);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.1em;
@@ -2621,20 +2622,20 @@ html[data-theme="cobalt"] {
 }
 
 .journey-filter:hover {
-  color: #fff1d6;
-  border-color: rgba(255, 122, 28, 0.5);
+  color: var(--color-hot);
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
 .journey-filter.is-active {
-  color: #050302;
+  color: var(--color-ink);
   background: var(--j-accent);
-  border-color: #fff1d6;
+  border-color: var(--color-hot);
   font-weight: 700;
-  box-shadow: 0 0 12px rgba(255, 122, 28, 0.2);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 20%, transparent);
 }
 
 .journey-instruction {
-  color: rgba(244, 239, 230, 0.4);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.16em;
@@ -2706,8 +2707,8 @@ html[data-theme="cobalt"] {
   border-radius: 0.75rem;
   background: linear-gradient(
     145deg,
-    rgba(17, 12, 9, 0.8),
-    rgba(8, 6, 4, 0.82)
+    color-mix(in srgb, color-mix(in srgb, var(--color-accent) 9%, var(--color-ink)) 80%, transparent),
+    color-mix(in srgb, var(--color-ink) 82%, transparent)
   );
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
   transition:
@@ -2718,19 +2719,19 @@ html[data-theme="cobalt"] {
 
 .journey-entry:hover,
 .journey-entry.is-targeted {
-  border-color: rgba(255, 122, 28, 0.42);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
   background: linear-gradient(
     145deg,
-    rgba(25, 16, 10, 0.9),
-    rgba(11, 8, 6, 0.9)
+    color-mix(in srgb, color-mix(in srgb, var(--color-accent) 13%, var(--color-ink)) 90%, transparent),
+    color-mix(in srgb, var(--color-ink) 90%, transparent)
   );
 }
 
 .journey-entry.is-expanded {
-  border-color: rgba(255, 122, 28, 0.7);
+  border-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.35),
-    0 0 20px rgba(255, 122, 28, 0.1);
+    0 0 20px color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .journey-entry-trigger {
@@ -2752,17 +2753,17 @@ html[data-theme="cobalt"] {
   width: 8px;
   height: 8px;
   flex: 0 0 auto;
-  border: 1px solid rgba(255, 122, 28, 0.6);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
   border-radius: 50%;
-  background: #0b0806;
+  background: var(--color-panel);
   transition: all 180ms ease;
 }
 
 .journey-entry-node.is-active,
 .journey-entry-node.is-latest {
   background: var(--j-accent);
-  border-color: #fff1d6;
-  box-shadow: 0 0 9px rgba(255, 122, 28, 0.75);
+  border-color: var(--color-hot);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--color-accent) 75%, transparent);
 }
 
 .journey-entry-main {
@@ -2778,7 +2779,7 @@ html[data-theme="cobalt"] {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  color: rgba(244, 239, 230, 0.48);
+  color: color-mix(in srgb, var(--color-text) 48%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -2788,7 +2789,7 @@ html[data-theme="cobalt"] {
   overflow: hidden;
   max-width: 50%;
   padding: 0.12rem 0.4rem;
-  border: 1px solid rgba(255, 122, 28, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
   border-radius: 0.25rem;
   color: var(--j-accent);
   text-overflow: ellipsis;
@@ -2797,7 +2798,7 @@ html[data-theme="cobalt"] {
 
 .journey-entry-title {
   overflow: hidden;
-  color: #ebe4d8;
+  color: var(--color-text);
   font-size: clamp(11px, 0.9vw, 13px);
   font-weight: 600;
   line-height: 1.35;
@@ -2813,7 +2814,7 @@ html[data-theme="cobalt"] {
 
 .journey-entry-org {
   overflow: hidden;
-  color: rgba(244, 239, 230, 0.48);
+  color: color-mix(in srgb, var(--color-text) 48%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   text-overflow: ellipsis;
@@ -2834,7 +2835,7 @@ html[data-theme="cobalt"] {
 }
 
 .journey-entry.is-expanded .journey-entry-toggle {
-  color: #050302;
+  color: var(--color-ink);
   background: var(--j-accent);
   border-color: var(--j-accent);
 }
@@ -2858,7 +2859,7 @@ html[data-theme="cobalt"] {
 .journey-entry-bullets li {
   position: relative;
   padding-left: 0.8rem;
-  color: rgba(244, 239, 230, 0.66);
+  color: color-mix(in srgb, var(--color-text) 66%, transparent);
   font-size: 10px;
   line-height: 1.45;
 }
@@ -2887,8 +2888,8 @@ html[data-theme="cobalt"] {
   padding: 0.2rem 0.4rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.25rem;
-  background: rgba(5, 3, 2, 0.6);
-  color: rgba(244, 239, 230, 0.6);
+  background: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 8px;
 }
@@ -2915,7 +2916,7 @@ html[data-theme="cobalt"] {
   gap: 1rem;
   padding-top: 0.8rem;
   margin-top: auto;
-  color: rgba(244, 239, 230, 0.42);
+  color: color-mix(in srgb, var(--color-text) 42%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.13em;
@@ -2937,7 +2938,7 @@ html[data-theme="cobalt"] {
   .journey-crosshair::before,
   .journey-crosshair::after {
     position: absolute;
-    background: rgba(244, 239, 230, 0.28);
+    background: color-mix(in srgb, var(--color-text) 28%, transparent);
     content: '';
   }
 
@@ -3104,7 +3105,7 @@ html[data-theme="cobalt"] {
 
 
 /* --------------------------------------------------------------------------
-   1. ONE BASE COLOR  (#050302 everywhere: page, hero, sections)
+   1. ONE BASE COLOR  (var(--color-ink) everywhere: page, hero, sections)
    -------------------------------------------------------------------------- */
 
 html[data-theme="amber"],
@@ -3114,7 +3115,7 @@ html[data-theme="amber"],
 
 html,
 body {
-  background: #050302;
+  background: var(--color-ink);
 }
 
 .monolith-hero {
@@ -3185,7 +3186,7 @@ main > section {
 
 .manifesto-bg-fallback {
   background:
-    radial-gradient(45% 50% at 88% 12%, rgba(255, 118, 34, 0.12), transparent 65%);
+    radial-gradient(45% 50% at 88% 12%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 65%);
 }
 
 /* Per-section scenes are replaced by the shared light */
@@ -3427,5 +3428,90 @@ main > section {
 .journey-entry {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  background: linear-gradient(145deg, rgba(17, 12, 9, 0.9), rgba(8, 6, 4, 0.92));
+  background: linear-gradient(145deg, color-mix(in srgb, color-mix(in srgb, var(--color-accent) 9%, var(--color-ink)) 90%, transparent), color-mix(in srgb, var(--color-ink) 92%, transparent));
+}
+
+/* ==========================================================================
+   GALAXY SCENE — paste at the END of your main CSS file.
+
+   FIRST delete the old Saturn-ring block from your stylesheet:
+   .orbit-field, .orbit-field.is-on, .orbit-pose, .orbit-canvas,
+   .orbit-canvas--drift, @keyframes orbit-sway, and its mobile rule.
+   (Keep the Contact "hide old decorations" block if you still have it.)
+   ========================================================================== */
+
+/* The fixed scene layer: above the page background, below all content */
+.galaxy-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0; /* faded in by scroll (GSAP) */
+}
+
+.galaxy-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Static fallback (phones, weak devices, no WebGL2): a soft galaxy-like glow */
+.galaxy-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 45% at 56% 52%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+      transparent 70%),
+    radial-gradient(ellipse 28% 20% at 90% 14%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent) 0%,
+      transparent 70%),
+    radial-gradient(ellipse 80% 14% at 50% 52%,
+      color-mix(in srgb, var(--color-accent) 8%, transparent) 0%,
+      transparent 70%);
+}
+
+/* The galaxy is the only light for these three sections: quiet the ambient glow */
+html[data-section="s4"],
+html[data-section="s5"],
+html[data-section="s6"] {
+  --glow-a: 0.04;
+}
+
+/* Small text must never sit on bare particles: make panels more solid + blurred */
+.journey-entry {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: linear-gradient(145deg, color-mix(in srgb, color-mix(in srgb, var(--color-accent) 9%, var(--color-ink)) 90%, transparent), color-mix(in srgb, var(--color-ink) 92%, transparent));
+}
+
+.contact-console {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: linear-gradient(160deg, color-mix(in srgb, color-mix(in srgb, var(--color-accent) 8%, var(--color-ink)) 84%, transparent) 0%, color-mix(in srgb, var(--color-ink) 90%, transparent) 100%);
+}
+
+html:not(.no-snap) #projects {
+  scroll-snap-align: center !important;
+  scroll-snap-stop: always !important;
+  min-height: 100svh !important;
+}
+
+/* ==========================================================================
+   HERO: no ambient background at all. Paste at the END of index.css.
+   ========================================================================== */
+
+/* Galaxy layer is truly hidden (not just transparent) until GSAP fades it in */
+.galaxy-root {
+  visibility: hidden;
+}
+
+/* Ambient glow fades out completely while the Hero is on screen */
+.ambient-glow {
+  transition: opacity 0.6s ease;
+}
+html[data-section="s0"] .ambient-glow {
+  opacity: 0 !important;
 }

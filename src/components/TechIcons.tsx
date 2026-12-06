@@ -141,14 +141,14 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
     case 'sql':
       return (
         <svg {...props} viewBox="0 0 24 24">
-          <ellipse cx="12" cy="6" rx="8" ry="3.2" fill="#E5A04B" />
+          <ellipse cx="12" cy="6" rx="8" ry="3.2" fill="var(--color-accent)" />
           <path
-            fill="#E5A04B"
+            fill="var(--color-accent)"
             opacity="0.85"
             d="M4 6v5c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V6c0 1.8-3.6 3.2-8 3.2S4 7.8 4 6z"
           />
           <path
-            fill="#E5A04B"
+            fill="var(--color-accent)"
             opacity="0.7"
             d="M4 11v5c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2v-5c0 1.8-3.6 3.2-8 3.2S4 12.8 4 11z"
           />
@@ -160,7 +160,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
         <svg {...props} viewBox="0 0 24 24">
           <rect x="3" y="4" width="7" height="6" rx="1.5" fill="#47A248" />
           <rect x="14" y="4" width="7" height="6" rx="1.5" fill="#3178C6" />
-          <rect x="8.5" y="14" width="7" height="6" rx="1.5" fill="#E5A04B" />
+          <rect x="8.5" y="14" width="7" height="6" rx="1.5" fill="var(--color-accent)" />
           <path
             d="M6.5 10v2.5h5.5v1.5M17.5 10v2.5H12"
             stroke="currentColor"
@@ -186,7 +186,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
             d="M12.5 12.8l2.2-2.3 4.8 8-7-5.7z"
           />
           <circle cx="16" cy="7" r="3.5" fill="#FFCA28" />
-          <path d="M15.5 8.5h3v2h-1v1.5h-1v-1.5h-1v-2z" fill="#D98E3F" />
+          <path d="M15.5 8.5h3v2h-1v1.5h-1v-1.5h-1v-2z" fill="var(--color-accent)" />
         </svg>
       );
 
@@ -214,10 +214,10 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
     case 'canvas':
       return (
         <svg {...props} viewBox="0 0 24 24">
-          <rect x="2.5" y="3.5" width="19" height="15" rx="2.5" fill="none" stroke="#E5A04B" strokeWidth="1.8" />
-          <circle cx="7.5" cy="8.5" r="2" fill="#E5A04B" />
+          <rect x="2.5" y="3.5" width="19" height="15" rx="2.5" fill="none" stroke="var(--color-accent)" strokeWidth="1.8" />
+          <circle cx="7.5" cy="8.5" r="2" fill="var(--color-accent)" />
           <path d="M4 16l4.5-4 4 3.5 3-2.5 4.5 4" fill="none" stroke="#61DAFB" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M16 19.5l3.5 2.5" stroke="#E5A04B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M16 19.5l3.5 2.5" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
 
@@ -228,7 +228,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
             fill="currentColor"
             d="M12 2l9 16.5H3L12 2zm0 4.2L6.2 16.5h11.6L12 6.2z"
           />
-          <circle cx="12" cy="11.5" r="2.2" fill="#E5A04B" />
+          <circle cx="12" cy="11.5" r="2.2" fill="var(--color-accent)" />
         </svg>
       );
 
@@ -236,7 +236,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
       return (
         <svg {...props} viewBox="0 0 24 24">
           <path d="M12 2.5L20 7v10l-8 4.5-8-4.5V7l8-4.5z" fill="none" stroke="#61DAFB" strokeWidth="1.5" />
-          <circle cx="12" cy="12" r="3" fill="#E5A04B" />
+          <circle cx="12" cy="12" r="3" fill="var(--color-accent)" />
           <path d="M12 2.5v9.5m8-5l-8 5m-8-5l8 5" stroke="#61DAFB" strokeWidth="1" opacity="0.6" />
         </svg>
       );
@@ -244,8 +244,8 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
     case 'game-2d':
       return (
         <svg {...props} viewBox="0 0 24 24">
-          <rect x="3" y="6" width="18" height="12" rx="4" fill="none" stroke="#E5A04B" strokeWidth="1.8" />
-          <path d="M7 12h4M9 10v4" stroke="#E5A04B" strokeWidth="2" strokeLinecap="round" />
+          <rect x="3" y="6" width="18" height="12" rx="4" fill="none" stroke="var(--color-accent)" strokeWidth="1.8" />
+          <path d="M7 12h4M9 10v4" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
           <circle cx="16" cy="10.5" r="1.2" fill="#61DAFB" />
           <circle cx="18" cy="13.5" r="1.2" fill="#47A248" />
         </svg>
@@ -254,8 +254,8 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
     case 'experiences-3d':
       return (
         <svg {...props} viewBox="0 0 24 24">
-          <path d="M12 2l8 4.6v9.2L12 20.4l-8-4.6V6.6L12 2z" fill="none" stroke="#E5A04B" strokeWidth="1.8" />
-          <path d="M12 2v9.2l8 4.6M12 11.2l-8 4.6" stroke="#E5A04B" strokeWidth="1.4" opacity="0.75" />
+          <path d="M12 2l8 4.6v9.2L12 20.4l-8-4.6V6.6L12 2z" fill="none" stroke="var(--color-accent)" strokeWidth="1.8" />
+          <path d="M12 2v9.2l8 4.6M12 11.2l-8 4.6" stroke="var(--color-accent)" strokeWidth="1.4" opacity="0.75" />
         </svg>
       );
 
@@ -277,7 +277,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
         <svg {...props} viewBox="0 0 24 24">
           <rect x="2.5" y="4" width="19" height="16" rx="3" fill="#1E2731" stroke="#4A5560" strokeWidth="1.5" />
           <path d="M6.5 9l3.5 3-3.5 3" stroke="#4AF626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M12 15h5.5" stroke="#E5A04B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M12 15h5.5" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
 
@@ -404,7 +404,7 @@ export function TechIcon({ id, className = 'w-4 h-4', size = 16 }: TechIconProps
       return (
         <svg {...props} viewBox="0 0 24 24">
           <path
-            fill="#E5A04B"
+            fill="var(--color-accent)"
             d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2zm6 14l.9 3.1L22 20l-3.1.9L18 24l-.9-3.1L14 20l3.1-.9L18 16zm-12 0l.9 3.1L10 20l-3.1.9L6 24l-.9-3.1L2 20l3.1-.9L6 16z"
           />
         </svg>

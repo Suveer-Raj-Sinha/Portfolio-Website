@@ -17,7 +17,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { CyberTerminal } from './components/CyberTerminal';
 import { Toast } from './components/Toast';
 import { applyTheme, getSavedTheme } from './utils/theme';
-import { OrbitField } from './components/OrbitField';
+import { GalaxyScene } from './components/GalaxyScene';
 
 const ProjectsPage = lazy(() =>
   import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
@@ -48,8 +48,7 @@ function App() {
   }, [isProjectsArchive]);
 
   // Tell CSS which section is on screen so the ambient glow can drift
-  // (sets <html data-section="s0"> ... "s6"). Uses the middle of the screen
-  // as the trigger line, so it also works for tall sections like Projects.
+  // (sets <html data-section="s0"> ... "s6").
   useEffect(() => {
     if (isProjectsArchive) {
       document.documentElement.dataset.section = 's3';
@@ -77,7 +76,8 @@ function App() {
   return (
     <>
       <div className="ambient-glow" aria-hidden="true" />
-      <OrbitField key={isProjectsArchive ? 'archive' : 'home'} />
+      {/* One persistent galaxy behind About -> Journey -> Contact (home route only) */}
+      {!isProjectsArchive && <GalaxyScene />}
       <div className="ambient-grain" aria-hidden="true" />
       <Cursor />
       <a

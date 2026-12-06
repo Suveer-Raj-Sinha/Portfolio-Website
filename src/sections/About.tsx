@@ -1,4 +1,3 @@
-
 import type { MouseEvent } from 'react';
 import { Reveal } from '../components/Reveal';
 import { Magnetic } from '../components/Magnetic';
@@ -35,37 +34,37 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative h-svh min-h-0 overflow-hidden px-6 lg:pl-40 lg:pr-24 py-7 flex flex-col"
+      className="relative min-h-svh overflow-x-clip px-6 lg:pl-40 lg:pr-24 pt-24 pb-8 flex flex-col"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1500px] flex-1 min-h-0 flex flex-col">
 
-        {/* TOP IDENTIFIER */}
+        {/* EYEBROW (same pattern as the other sections) */}
         <Reveal>
-          <div className="flex items-center justify-between border-b border-line/50 pb-4">
-            <div className="flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
-              <span className="font-mono text-xs tracking-[0.2em] text-text">
-                PERSONAL / PROFILE
-              </span>
-            </div>
-
-            <span className="font-mono text-[10px] tracking-widest text-text-dim">
-              SRS — 2026
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-xs tracking-[0.25em] text-accent">
+              05
             </span>
+            <span className="font-mono text-xs tracking-[0.25em] text-text-muted">
+              — A LITTLE ABOUT ME
+            </span>
+            <span
+              className="h-px w-40"
+              style={{
+                background:
+                  'linear-gradient(90deg, var(--color-accent), transparent)',
+                opacity: 0.55,
+              }}
+            />
           </div>
         </Reveal>
 
         {/* MAIN COMPOSITION */}
-        <div className="flex-1 min-h-0 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-8">
+        <div className="flex-1 min-h-0 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-6">
 
           {/* LEFT — INTRODUCTION */}
           <div className="lg:col-span-7 flex flex-col justify-center min-w-0">
             <Reveal delay={0.1}>
-              <span className="font-mono text-xs tracking-[0.25em] text-accent">
-                A LITTLE ABOUT ME
-              </span>
-
-              <h2 className="mt-6 font-semibold uppercase tracking-[-0.065em] leading-[0.88] text-[clamp(3.5rem,7.2vw,8rem)]">
+              <h2 className="font-semibold uppercase tracking-[-0.065em] leading-[0.88] text-[clamp(3.5rem,7.2vw,8rem)]">
                 <span className="block text-text">I THINK.</span>
                 <span className="block text-text">I EXPLORE.</span>
                 <span className="block text-accent">I CREATE.</span>
@@ -84,23 +83,16 @@ export function About() {
                   the intersection of engineering and creativity.
                 </p>
               </div>
-
-              <div className="mt-9 flex items-center gap-4">
-                <span className="h-px w-12 bg-accent" />
-                <span className="font-mono text-[10px] tracking-[0.2em] text-text-dim">
-                  ALWAYS BUILDING SOMETHING
-                </span>
-              </div>
             </Reveal>
           </div>
 
-          {/* RIGHT — PERSONAL ELEMENTS */}
-          <div className="lg:col-span-5 min-w-0 flex flex-col gap-5">
+          {/* RIGHT — PERSONAL ELEMENTS (glass panels so text stays readable over the galaxy) */}
+          <div className="lg:col-span-5 min-w-0 flex flex-col gap-4">
 
             {/* MUSIC */}
             <Reveal delay={0.2}>
-              <div className="relative border-t border-line-strong pt-4">
-                <div className="flex items-center justify-between mb-5">
+              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-5">
+                <div className="flex items-center justify-between mb-3">
                   <div>
                     <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
                       01 / PERSONAL SOUNDTRACK
@@ -113,7 +105,7 @@ export function About() {
                   <span className="text-2xl text-accent">♫</span>
                 </div>
 
-                <div className="space-y-2">
+                <div>
                   {soundtracks.map((track, i) => (
                     <a
                       key={track.title}
@@ -122,7 +114,7 @@ export function About() {
                       rel="noopener noreferrer"
                       onClick={() => playSelectSound()}
                       onMouseEnter={() => playHoverSound()}
-                      className="group flex items-center gap-4 py-3 border-b border-line/40 hover:border-accent/60 transition-colors"
+                      className="group flex items-center gap-4 py-3 border-t border-line/40 hover:border-accent/60 transition-colors"
                     >
                       <span className="font-mono text-[10px] text-text-dim">
                         0{i + 1}
@@ -148,7 +140,7 @@ export function About() {
 
             {/* CURRENT OBSESSION */}
             <Reveal delay={0.3}>
-              <div className="border-t border-line-strong pt-4">
+              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-5">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
@@ -179,15 +171,15 @@ export function About() {
           </div>
         </div>
 
-        {/* BOTTOM ACTIONS */}
+        {/* BOTTOM BAR: no hairline, nothing to form a seam */}
         <Reveal delay={0.4}>
-          <div className="flex flex-wrap items-center justify-between gap-5 border-t border-line/50 pt-5 pb-1">
+          <div className="flex flex-wrap items-center justify-between gap-5">
 
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[10px] text-text-dim tracking-widest">
-                END OF PROFILE
+            <div className="flex items-center gap-4">
+              <span className="h-px w-12 bg-accent" />
+              <span className="font-mono text-[10px] tracking-[0.2em] text-text-dim">
+                ALWAYS BUILDING SOMETHING
               </span>
-              <span className="w-8 h-px bg-accent/60" />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
