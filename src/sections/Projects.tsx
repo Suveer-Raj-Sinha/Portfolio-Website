@@ -17,11 +17,26 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const inView = useRef(false);
   const total = featuredProjects.length;
+  const touchX = useRef<number | null>(null);
 
   const go = useCallback(
     (i: number) => setActive(((i % total) + total) % total),
     [total],
   );
+
+  // Phones: swipe the screenshot left/right to change project
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 50) {
+      playSelectSound();
+      go(active + (dx < 0 ? 1 : -1));
+    }
+  };
 
   // Move the galaxy core a little per project (GalaxyScene listens for this)
   useEffect(() => {
@@ -167,12 +182,12 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative min-h-svh overflow-x-clip px-6 lg:pl-40 lg:pr-24 pt-24 pb-8 flex flex-col"
+      className="relative min-h-svh overflow-x-clip px-5 sm:px-10 lg:pl-40 lg:pr-24 pt-20 pb-6 md:pt-24 lg:pb-8 flex flex-col"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1500px] flex-1 flex flex-col">
         {/* Header */}
         <Reveal>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex items-center gap-4">
               <span className="font-mono text-xs tracking-[0.25em] text-accent">04</span>
               <span className="font-mono text-xs tracking-[0.25em] text-text-muted">— SELECTED WORK</span>
@@ -188,28 +203,38 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
               as="a"
               href="/projects"
               onClick={handleGoToArchive}
-              className="border border-accent/40 hover:border-accent bg-black/30 backdrop-blur-sm text-accent px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 inline-flex items-center gap-2 group"
+              className="border border-accent/40 hover:border-accent bg-black/30 backdrop-blur-sm text-accent px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-mono transition-all duration-300 inline-flex items-center gap-2 group"
             >
-              <span>Explore all projects ({projects.length})</span>
+              <span>
+                <span className="hidden sm:inline">Explore all projects</span>
+                <span className="sm:hidden">All projects</span> ({projects.length})
+              </span>
               <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
             </Magnetic>
           </div>
         </Reveal>
 
-        <div className="flex-1 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-6">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-5 lg:gap-8 xl:gap-12 items-center py-3 lg:py-6">
           {/* LEFT: viewport + filmstrip */}
           <div className="lg:col-span-7 min-w-0">
-            <ProjectViewport
-              image={project.image}
-              name={project.name}
-              activeKey={project.id}
-              badge={project.statusBadge}
-              sector={`${num(active + 1)} / ${num(total)}`}
-              onSelect={openSpecs}
-            />
+            {/* On phones the screenshot is capped to ~34% of the screen height (assumes ~16:10) and can be swiped */}
+            <div
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+              className="touch-pan-y max-lg:mx-auto max-lg:w-full max-lg:max-w-[min(100%,calc(34svh*1.6))]"
+            >
+              <ProjectViewport
+                image={project.image}
+                name={project.name}
+                activeKey={project.id}
+                badge={project.statusBadge}
+                sector={`${num(active + 1)} / ${num(total)}`}
+                onSelect={openSpecs}
+              />
+            </div>
 
             {/* Filmstrip */}
-            <div className="mt-4 grid grid-cols-4 gap-3" role="tablist" aria-label="Featured projects">
+            <div className="mt-3 lg:mt-4 grid grid-cols-4 gap-2 lg:gap-3" role="tablist" aria-label="Featured projects">
               {featuredProjects.map((p, i) => {
                 const on = i === active;
                 return (
@@ -222,7 +247,7 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
                       playSelectSound();
                       go(i);
                     }}
-                    className={`group relative h-16 rounded-lg overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
+                    className={`group relative h-12 lg:h-16 rounded-lg overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
                       on ? 'border-accent' : 'border-line/70 hover:border-accent/60'
                     }`}
                   >
@@ -235,9 +260,9 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
                       loading="lazy"
                     />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                    <span className="absolute left-2.5 bottom-1.5 right-2 flex items-center justify-between font-mono text-[10px] tracking-wider">
+                    <span className="absolute left-1.5 lg:left-2.5 bottom-1 lg:bottom-1.5 right-1.5 lg:right-2 flex items-center justify-between font-mono text-[9px] lg:text-[10px] tracking-wider">
                       <span className={on ? 'text-accent' : 'text-text-muted'}>{num(i + 1)}</span>
-                      <span className="text-text truncate ml-2">{p.name}</span>
+                      <span className="text-text truncate ml-1 lg:ml-2 max-lg:hidden sm:max-lg:inline">{p.name}</span>
                     </span>
                     {on && <span className="absolute left-0 bottom-0 h-0.5 w-full bg-accent" />}
                   </button>
@@ -248,9 +273,9 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
               <a
                 href="/projects"
                 onClick={handleGoToArchive}
-                className="group relative h-16 rounded-lg overflow-hidden border border-dashed border-line-strong hover:border-accent transition-colors flex items-center gap-2 px-2.5"
+                className="group relative h-12 lg:h-16 rounded-lg overflow-hidden border border-dashed border-line-strong hover:border-accent transition-colors flex items-center justify-center lg:justify-start gap-2 px-1.5 lg:px-2.5"
               >
-                <span className="flex -space-x-2 shrink-0">
+                <span className="hidden lg:flex -space-x-2 shrink-0">
                   {rest.slice(0, 2).map((p) => (
                     <img
                       key={p.id}
@@ -275,9 +300,9 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
           <div className="lg:col-span-5 min-w-0">
             <div
               key={project.id}
-              className="rounded-2xl border border-line/60 bg-black/40 backdrop-blur-md p-6 lg:p-7"
+              className="rounded-2xl border border-line/60 bg-black/40 backdrop-blur-md p-4 sm:p-5 lg:p-7"
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2 lg:mb-3">
                 <p className="mono-label text-accent text-xs">SPEC // {num(active + 1)}</p>
                 <div className="flex items-center gap-2">
                   <button
@@ -299,19 +324,19 @@ export function Projects({ onNavigateProjects }: ProjectsProps) {
                 </div>
               </div>
 
-              <h3 className="font-semibold text-3xl lg:text-4xl tracking-tight">{project.name}</h3>
-              <p className="text-text-muted text-xs font-mono tracking-wide mt-1.5 mb-4">{project.category}</p>
-              <p className="text-text-muted text-sm leading-relaxed mb-5 line-clamp-5">{project.description}</p>
+              <h3 className="font-semibold text-2xl sm:text-3xl lg:text-4xl tracking-tight truncate">{project.name}</h3>
+              <p data-extra="2" className="text-text-muted text-xs font-mono tracking-wide mt-1 lg:mt-1.5 mb-2 lg:mb-4 truncate">{project.category}</p>
+              <p data-extra="1" className="text-text-muted text-sm leading-relaxed mb-3 lg:mb-5 line-clamp-3 max-lg:h-[4.3rem] lg:line-clamp-5">{project.description}</p>
 
-              <div className="flex flex-wrap gap-1.5 mb-6">
+              <div data-extra="2" className="flex gap-1.5 mb-3 lg:mb-6 max-lg:flex-nowrap max-lg:overflow-hidden max-lg:h-[1.65rem] max-lg:[mask-image:linear-gradient(to_right,#000_82%,transparent)] lg:flex-wrap">
                 {(project.technologies || project.tech).map((t) => (
-                  <span key={t} className="mono-label text-xs border border-line rounded-full px-2.5 py-0.5">
+                  <span key={t} className="mono-label text-xs border border-line rounded-full px-2.5 py-0.5 shrink-0 whitespace-nowrap">
                     {t}
                   </span>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 lg:gap-3">
                 <Magnetic
                   as="button"
                   type="button"

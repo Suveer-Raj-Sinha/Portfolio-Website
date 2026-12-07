@@ -34,7 +34,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative min-h-svh overflow-x-clip px-6 lg:pl-40 lg:pr-24 pt-24 pb-8 flex flex-col"
+      className="relative min-h-svh overflow-x-clip px-5 sm:px-10 lg:pl-40 lg:pr-24 pt-20 pb-6 md:pt-24 lg:pb-8 flex flex-col"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1500px] flex-1 min-h-0 flex flex-col">
 
@@ -59,25 +59,25 @@ export function About() {
         </Reveal>
 
         {/* MAIN COMPOSITION */}
-        <div className="flex-1 min-h-0 grid lg:grid-cols-12 gap-8 xl:gap-12 items-center py-6">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 xl:gap-12 items-center py-3 lg:py-6">
 
           {/* LEFT — INTRODUCTION */}
           <div className="lg:col-span-7 flex flex-col justify-center min-w-0">
             <Reveal delay={0.1}>
-              <h2 className="font-semibold uppercase tracking-[-0.065em] leading-[0.88] text-[clamp(3.5rem,7.2vw,8rem)]">
+              <h2 className="font-semibold uppercase tracking-[-0.065em] leading-[0.88] text-[clamp(2.6rem,min(14vw,7.5svh),4.5rem)] md:text-[clamp(3rem,min(11vw,8svh),6rem)] lg:text-[clamp(3.5rem,7.2vw,8rem)]">
                 <span className="block text-text">I THINK.</span>
                 <span className="block text-text">I EXPLORE.</span>
                 <span className="block text-accent">I CREATE.</span>
               </h2>
 
-              <div className="mt-8 max-w-xl">
+              <div className="mt-4 lg:mt-8 max-w-xl">
                 <p className="text-text-muted text-sm sm:text-base xl:text-lg leading-relaxed">
                   I'm a full-stack developer and creative engineer
                   interested in building things that go beyond the
                   ordinary web experience.
                 </p>
 
-                <p className="mt-4 text-text-muted text-sm sm:text-base leading-relaxed">
+                <p data-extra="2" className="mt-3 lg:mt-4 text-text-muted text-sm sm:text-base leading-relaxed">
                   From real-time applications and geospatial systems
                   to interactive 3D environments, I enjoy exploring
                   the intersection of engineering and creativity.
@@ -87,12 +87,12 @@ export function About() {
           </div>
 
           {/* RIGHT — PERSONAL ELEMENTS (glass panels so text stays readable over the galaxy) */}
-          <div className="lg:col-span-5 min-w-0 flex flex-col gap-4">
+          <div className="lg:col-span-5 min-w-0 flex flex-col gap-3 lg:gap-4">
 
             {/* MUSIC */}
             <Reveal delay={0.2}>
-              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-5">
-                <div className="flex items-center justify-between mb-3">
+              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-4 lg:p-5">
+                <div className="flex items-center justify-between mb-2 lg:mb-3">
                   <div>
                     <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
                       01 / PERSONAL SOUNDTRACK
@@ -114,7 +114,7 @@ export function About() {
                       rel="noopener noreferrer"
                       onClick={() => playSelectSound()}
                       onMouseEnter={() => playHoverSound()}
-                      className="group flex items-center gap-4 py-3 border-t border-line/40 hover:border-accent/60 transition-colors"
+                      className="group flex items-center gap-4 py-2.5 lg:py-3 border-t border-line/40 hover:border-accent/60 transition-colors"
                     >
                       <span className="font-mono text-[10px] text-text-dim">
                         0{i + 1}
@@ -139,9 +139,10 @@ export function About() {
             </Reveal>
 
             {/* CURRENT OBSESSION */}
+            <div data-extra="1">
             <Reveal delay={0.3}>
-              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-5">
-                <div className="flex justify-between items-start mb-4">
+              <div className="rounded-xl border border-line/60 bg-black/35 backdrop-blur-sm p-4 lg:p-5">
+                <div className="flex justify-between items-start mb-3 lg:mb-4">
                   <div>
                     <span className="font-mono text-[10px] tracking-[0.2em] text-accent">
                       02 / CURRENT OBSESSION
@@ -156,33 +157,34 @@ export function About() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-[1fr_130px] sm:grid-cols-[1fr_160px] gap-5 items-center">
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px] gap-5 items-center">
                   <p className="text-sm leading-relaxed text-text-muted">
                     Real-time particle kinematics, GPU computing
                     and shader-driven visual experiments.
                   </p>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 hidden sm:block">
                     <KineticSandbox />
                   </div>
                 </div>
               </div>
             </Reveal>
+            </div>
           </div>
         </div>
 
         {/* BOTTOM BAR: no hairline, nothing to form a seam */}
         <Reveal delay={0.4}>
-          <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:gap-5">
 
-            <div className="flex items-center gap-4">
+            <div data-extra="2" className="hidden sm:flex items-center gap-4">
               <span className="h-px w-12 bg-accent" />
               <span className="font-mono text-[10px] tracking-[0.2em] text-text-dim">
                 ALWAYS BUILDING SOMETHING
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:w-auto">
 
               {/* RESUME */}
               <Magnetic
@@ -196,7 +198,7 @@ export function About() {
                   );
                 }}
                 onMouseEnter={() => playHoverSound()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-accent text-ink text-xs font-semibold hover:bg-accent-dim transition-colors"
+                className="col-span-2 justify-center inline-flex items-center gap-2 px-5 py-2.5 lg:py-3 rounded-full bg-accent text-ink text-xs font-semibold hover:bg-accent-dim transition-colors"
               >
                 <span>↓</span>
                 DOWNLOAD RESUME
@@ -212,7 +214,7 @@ export function About() {
                   showToast('LAUNCHING TERMINAL // cat bio.txt', 'accent');
                 }}
                 onMouseEnter={() => playHoverSound()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-line-strong text-text font-mono text-xs hover:border-accent hover:text-accent transition-all duration-200"
+                className="justify-center inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 lg:py-3 rounded-full border border-line-strong text-text font-mono text-xs hover:border-accent hover:text-accent transition-all duration-200"
               >
                 <span className="text-accent">&gt;_</span>
                 CAT BIO.TXT
@@ -224,7 +226,7 @@ export function About() {
                 {...magneticProps}
                 onClick={() => playSelectSound()}
                 onMouseEnter={() => playHoverSound()}
-                className="inline-flex items-center gap-2 px-4 py-3 font-mono text-xs text-text-muted hover:text-accent transition-all duration-200"
+                className="justify-center inline-flex items-center gap-2 px-4 py-2.5 lg:py-3 font-mono text-xs text-text-muted hover:text-accent transition-all duration-200"
               >
                 LET'S TALK <span className="text-accent">↗</span>
               </a>
