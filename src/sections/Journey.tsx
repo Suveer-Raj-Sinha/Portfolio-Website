@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import gsap from 'gsap';
 import { SplitText } from '../components/SplitText';
@@ -17,12 +18,9 @@ interface WaypointNode {
   epoch: string;
   tag: string;
   category: 'experience' | 'education';
-  // Where the SVG label sits. 'none' hides it (those beacons sit behind cards).
   label?: 'right' | 'left' | 'none';
 }
 
-// Kept inside y≈150–750 so the route is never cropped by the
-// "slice" scaling on wide/short screens (the old start at y=820 got cut off).
 const FLIGHT_PATH_D = 'M 110,740 C 380,690 760,500 1320,190';
 const END_POINT = { x: 1320, y: 190 };
 
@@ -76,6 +74,7 @@ function FlightBayGroup({
   activeEntryTitle,
   expandedEntryTitle,
   onInspectEntry,
+  compact = false,
 }: {
   bayCode: string;
   label: string;
@@ -83,49 +82,47 @@ function FlightBayGroup({
   activeEntryTitle: string;
   expandedEntryTitle: string;
   onInspectEntry: (entry: JourneyEntry, isClick: boolean) => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="journey-bay">
-      <div className="journey-bay-heading">
+    <div className={`journey-bay ${compact ? 'journey-bay-compact' : ''}`}>
+      <div className="journey-bay-heading !mb-5 !pb-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="journey-bay-indicator" />
-          <span className="mono-label text-accent tracking-[0.18em]">
+          <span className="mono-label text-accent tracking-[0.18em] !text-[11px]">
             {bayCode} // {label}
           </span>
         </div>
-        <span className="mono-label text-text-muted/60">
+        <span className="mono-label text-text-muted/60 !text-[11px]">
           {String(entries.length).padStart(2, '0')} LOGS
         </span>
       </div>
 
-      <div className="journey-entry-list">
+      <div className="journey-entry-list !gap-3">
         {entries.map((entry, idx) => {
           const isTargeted = activeEntryTitle === entry.title;
           const isExpanded = expandedEntryTitle === entry.title;
-          const isLatest = idx === 0;
 
           return (
             <article
               key={entry.title + entry.org}
-              className={`journey-entry ${
-                isTargeted ? 'is-targeted' : ''
-              } ${isExpanded ? 'is-expanded' : ''}`}
+              className={`journey-entry ${isTargeted ? 'is-targeted' : ''} ${isExpanded ? 'is-expanded' : ''}`}
               onMouseEnter={() => onInspectEntry(entry, false)}
             >
               <button
                 type="button"
-                className="journey-entry-trigger"
+                className="journey-entry-trigger !py-4 !px-4 !gap-4"
                 aria-expanded={isExpanded}
                 onClick={() => onInspectEntry(entry, true)}
               >
                 <span
                   className={`journey-entry-node ${
                     isTargeted || isExpanded ? 'is-active' : ''
-                  } ${isLatest ? 'is-latest' : ''}`}
+                  } ${idx === 0 ? 'is-latest' : ''}`}
                 />
 
                 <span className="journey-entry-main">
-                  <span className="journey-entry-meta">
+                  <span className="journey-entry-meta !text-[11px] !mb-2">
                     <span>{entry.period}</span>
                     {entry.badge && (
                       <span className="journey-entry-badge">
@@ -134,40 +131,39 @@ function FlightBayGroup({
                     )}
                   </span>
 
-                  <span className="journey-entry-title">
+                  <span className="journey-entry-title !text-[15px] !leading-snug">
                     {entry.title}
                   </span>
 
-                  <span className="journey-entry-org">
+                  <span className="journey-entry-org !text-[12px] !mt-1.5">
                     {entry.org}
                   </span>
                 </span>
 
-                <span className="journey-entry-toggle">
+                <span className="journey-entry-toggle !text-[18px]">
                   {isExpanded ? '−' : '+'}
                 </span>
               </button>
 
-              {/* NOTE: details are currently always visible, so the +/− toggle
-                  does nothing. To make it work, wrap this block in
-                  {isExpanded && ( ... )}. */}
-              <div className="journey-entry-details">
-                {entry.bullets && entry.bullets.length > 0 && (
-                  <ul className="journey-entry-bullets">
-                    {entry.bullets.slice(0, 2).map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
+              {isExpanded && (
+                <div className="journey-entry-details">
+                  {entry.bullets && entry.bullets.length > 0 && (
+                    <ul className="journey-entry-bullets">
+                      {entry.bullets.slice(0, 2).map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
 
-                {entry.tech && entry.tech.length > 0 && (
-                  <div className="journey-entry-tech">
-                    {entry.tech.map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  {entry.tech && entry.tech.length > 0 && (
+                    <div className="journey-entry-tech">
+                      {entry.tech.map((tech) => (
+                        <span key={tech}>{tech}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </article>
           );
         })}
@@ -178,15 +174,22 @@ function FlightBayGroup({
 
 export function Journey() {
   const [filter, setFilter] = useState<JourneyFilter>('all');
-  const [activeWaypoint, setActiveWaypoint] = useState<WaypointNode>(
-    WAYPOINTS[4],
-  );
+  const [activeWaypoint, setActiveWaypoint] = useState<WaypointNode>(WAYPOINTS[4]);
   const [expandedEntryTitle, setExpandedEntryTitle] = useState('');
   const [waypointCoords, setWaypointCoords] = useState<
     Record<string, { x: number; y: number }>
   >({});
 
+  const [viewport, setViewport] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    height: typeof window !== 'undefined' ? window.innerHeight : 900,
+  });
+
   const { prefersReducedMotion } = useDeviceCapability();
+
+  const isMobile = viewport.width <= 640;
+  const isTablet = viewport.width > 640 && viewport.width <= 1024;
+  const isShortScreen = viewport.height <= 760;
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
@@ -194,12 +197,22 @@ export function Journey() {
   const trailGroupRef = useRef<SVGGElement | null>(null);
   const pulseCircleRef = useRef<SVGCircleElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
-  const progressProxyRef = useRef({
-    value: WAYPOINTS[4].progress,
-  });
+  const progressProxyRef = useRef({ value: WAYPOINTS[4].progress });
   const lastHoverSoundRef = useRef(0);
 
-  // Move spacecraft and its particle trail along the existing trajectory.
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewport({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
   const renderShipAt = useCallback((progress: number) => {
     const path = pathRef.current;
     const ship = shipGroupRef.current;
@@ -212,13 +225,10 @@ export function Journey() {
     const dist = clamped * totalLength;
 
     const point = path.getPointAtLength(dist);
-    const ahead = path.getPointAtLength(
-      Math.min(totalLength, dist + 6),
-    );
+    const ahead = path.getPointAtLength(Math.min(totalLength, dist + 6));
 
     const angle =
-      (Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180) /
-      Math.PI;
+      (Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180) / Math.PI;
 
     ship.setAttribute(
       'transform',
@@ -226,15 +236,11 @@ export function Journey() {
     );
 
     path.style.strokeDasharray = `${totalLength}`;
-    path.style.strokeDashoffset = `${(
-      totalLength * (1 - clamped)
-    ).toFixed(1)}`;
+    path.style.strokeDashoffset = `${(totalLength * (1 - clamped)).toFixed(1)}`;
 
     if (!trail) return;
 
-    const particles = Array.from(
-      trail.children,
-    ) as SVGCircleElement[];
+    const particles = Array.from(trail.children) as SVGCircleElement[];
 
     particles.forEach((particle, index) => {
       const particleDistance = dist - (index + 1) * 8;
@@ -249,18 +255,13 @@ export function Journey() {
 
       particle.setAttribute('cx', particlePoint.x.toFixed(1));
       particle.setAttribute('cy', particlePoint.y.toFixed(1));
-      particle.setAttribute(
-        'r',
-        (0.8 + fade * 1.8).toFixed(2),
-      );
-
+      particle.setAttribute('r', (0.8 + fade * 1.8).toFixed(2));
       particle.style.opacity = (
         fade * (0.22 + Math.sin(index * 0.7) * 0.12)
       ).toFixed(2);
     });
   }, []);
 
-  // Calculate waypoint positions once the SVG path is available.
   useEffect(() => {
     const path = pathRef.current;
     if (!path) return;
@@ -269,21 +270,14 @@ export function Journey() {
     const coords: Record<string, { x: number; y: number }> = {};
 
     WAYPOINTS.forEach((waypoint) => {
-      const point = path.getPointAtLength(
-        waypoint.progress * totalLength,
-      );
-
-      coords[waypoint.id] = {
-        x: point.x,
-        y: point.y,
-      };
+      const point = path.getPointAtLength(waypoint.progress * totalLength);
+      coords[waypoint.id] = { x: point.x, y: point.y };
     });
 
     setWaypointCoords(coords);
     renderShipAt(WAYPOINTS[4].progress);
   }, [renderShipAt]);
 
-  // Animate spacecraft to the currently targeted waypoint.
   useEffect(() => {
     const targetProgress = activeWaypoint.progress;
 
@@ -298,18 +292,13 @@ export function Journey() {
       duration: 0.85,
       ease: 'power3.out',
       overwrite: true,
-      onUpdate: () => {
-        renderShipAt(progressProxyRef.current.value);
-      },
+      onUpdate: () => renderShipAt(progressProxyRef.current.value),
     });
 
     if (pulseCircleRef.current) {
       gsap.fromTo(
         pulseCircleRef.current,
-        {
-          attr: { r: 6 },
-          opacity: 0.9,
-        },
+        { attr: { r: 6 }, opacity: 0.9 },
         {
           attr: { r: 34 },
           opacity: 0,
@@ -325,8 +314,6 @@ export function Journey() {
     };
   }, [activeWaypoint, prefersReducedMotion, renderShipAt]);
 
-  // Cursor-reactive background spotlight.
-  // Needs the CSS fix (left:0; top:0; opacity:0) so it follows the cursor exactly.
   useEffect(() => {
     if (
       prefersReducedMotion ||
@@ -348,7 +335,6 @@ export function Journey() {
 
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-
         const rect = section.getBoundingClientRect();
         const x = clientX - rect.left;
         const y = clientY - rect.top;
@@ -363,34 +349,22 @@ export function Journey() {
       spotlight.style.opacity = '0';
     };
 
-    section.addEventListener('pointermove', onPointerMove, {
-      passive: true,
-    });
+    section.addEventListener('pointermove', onPointerMove, { passive: true });
     section.addEventListener('pointerleave', onPointerLeave);
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerleave', onPointerLeave);
     };
   }, [prefersReducedMotion]);
 
-  const handleInspectEntry = (
-    entry: JourneyEntry,
-    isClick: boolean,
-  ) => {
-    const waypoint = WAYPOINTS.find(
-      (item) => item.id === entry.title,
-    );
-
+  const handleInspectEntry = (entry: JourneyEntry, isClick: boolean) => {
+    const waypoint = WAYPOINTS.find((item) => item.id === entry.title);
     if (!waypoint) return;
 
     if (isClick) {
       playSelectSound();
-
       setExpandedEntryTitle((current) =>
         current === entry.title ? '' : entry.title,
       );
@@ -413,43 +387,116 @@ export function Journey() {
 
     if (nextFilter === 'experience') {
       const lead = WAYPOINTS.find(
-        (waypoint) =>
-          waypoint.id === experienceEntries[0]?.title,
+        (waypoint) => waypoint.id === experienceEntries[0]?.title,
       );
-
       if (lead) setActiveWaypoint(lead);
     } else if (nextFilter === 'education') {
       const lead = WAYPOINTS.find(
-        (waypoint) =>
-          waypoint.id === educationEntries[0]?.title,
+        (waypoint) => waypoint.id === educationEntries[0]?.title,
       );
-
       if (lead) setActiveWaypoint(lead);
+    } else {
+      setActiveWaypoint(WAYPOINTS[4]);
     }
   };
 
   const activeCoord = waypointCoords[activeWaypoint.id] ?? END_POINT;
 
+  const renderFilters = (compact = false) => (
+    <div className={`journey-filters ${compact ? 'journey-filters-compact' : ''}`}>
+      {(
+        [
+          { id: 'all', label: 'ALL' },
+          { id: 'experience', label: 'MISSIONS' },
+          { id: 'education', label: 'EDUCATION' },
+        ] as const
+      ).map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => handleSelectFilter(tab.id)}
+          className={`journey-filter ${filter === tab.id ? 'is-active' : ''} !py-3 !px-5 !text-[11px]`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderBays = (compact = false) => (
+    <>
+      {filter === 'all' && (
+        <div className="journey-bays-grid">
+          <FlightBayGroup
+            bayCode="BAY-01"
+            label="FLIGHT MISSIONS"
+            entries={experienceEntries}
+            activeEntryTitle={activeWaypoint.id}
+            expandedEntryTitle={expandedEntryTitle}
+            onInspectEntry={handleInspectEntry}
+            compact={compact}
+          />
+          <FlightBayGroup
+            bayCode="BAY-02"
+            label="PROPULSION STAGES"
+            entries={educationEntries}
+            activeEntryTitle={activeWaypoint.id}
+            expandedEntryTitle={expandedEntryTitle}
+            onInspectEntry={handleInspectEntry}
+            compact={compact}
+          />
+        </div>
+      )}
+
+      {filter === 'experience' && (
+        <div className="journey-single-bay">
+          <FlightBayGroup
+            bayCode="BAY-01"
+            label="FLIGHT MISSIONS"
+            entries={experienceEntries}
+            activeEntryTitle={activeWaypoint.id}
+            expandedEntryTitle={expandedEntryTitle}
+            onInspectEntry={handleInspectEntry}
+            compact={compact}
+          />
+        </div>
+      )}
+
+      {filter === 'education' && (
+        <div className="journey-single-bay">
+          <FlightBayGroup
+            bayCode="BAY-02"
+            label="PROPULSION STAGES"
+            entries={educationEntries}
+            activeEntryTitle={activeWaypoint.id}
+            expandedEntryTitle={expandedEntryTitle}
+            onInspectEntry={handleInspectEntry}
+            compact={compact}
+          />
+        </div>
+      )}
+    </>
+  );
+
   return (
     <section
       ref={sectionRef}
       id="journey"
-      className="journey-section relative w-full"
+      className={`journey-section relative w-full ${
+        isMobile ? 'journey-layout-mobile' : isTablet ? 'journey-layout-tablet' : 'journey-layout-desktop'
+      }`}
     >
-      {/* Background atmosphere + dot grid removed: shared page background handles it.
-          Only the cursor spotlight stays (it is interactive). */}
       <div
         aria-hidden="true"
         ref={spotlightRef}
         className="journey-cursor-spotlight"
       />
 
-      {/* Flight trajectory and spacecraft */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
-        className="journey-flight-svg"
+        className={`journey-flight-svg ${isMobile ? 'journey-flight-mobile' : ''}`}
       >
         <defs>
           <linearGradient
@@ -471,27 +518,6 @@ export function Journey() {
           </radialGradient>
         </defs>
 
-        {/* Orbital horizon */}
-        {/* <circle
-          cx="1320"
-          cy="860"
-          r="680"
-          fill="none"
-          stroke="rgba(255,255,255,0.06)"
-          strokeWidth="1"
-          strokeDasharray="4 8"
-        />
-
-        <circle
-          cx="1320"
-          cy="860"
-          r="940"
-          fill="none"
-          stroke="color-mix(in srgb, var(--color-accent) 12%, transparent)"
-          strokeWidth="1"
-        /> */}
-
-        {/* Planned route */}
         <path
           d={FLIGHT_PATH_D}
           fill="none"
@@ -500,7 +526,6 @@ export function Journey() {
           strokeDasharray="5 8"
         />
 
-        {/* Active route */}
         <path
           ref={pathRef}
           d={FLIGHT_PATH_D}
@@ -510,11 +535,7 @@ export function Journey() {
           strokeLinecap="round"
         />
 
-        {/* Particle trail */}
-        <g
-          ref={trailGroupRef}
-          className="journey-particle-trail"
-        >
+        <g ref={trailGroupRef} className="journey-particle-trail">
           {Array.from({ length: 25 }, (_, index) => (
             <circle
               key={index}
@@ -525,18 +546,13 @@ export function Journey() {
           ))}
         </g>
 
-        {/* Waypoint beacons */}
         {WAYPOINTS.map((waypoint) => {
           const point = waypointCoords[waypoint.id];
           if (!point) return null;
 
-          const isCurrent =
-            activeWaypoint.id === waypoint.id;
-
+          const isCurrent = activeWaypoint.id === waypoint.id;
           const isDimmed =
-            filter !== 'all' &&
-            waypoint.category !== filter;
-
+            filter !== 'all' && waypoint.category !== filter;
           const side = waypoint.label ?? 'right';
 
           return (
@@ -585,7 +601,6 @@ export function Journey() {
           );
         })}
 
-        {/* Arrival pulse */}
         <circle
           ref={pulseCircleRef}
           cx={activeCoord.x}
@@ -597,145 +612,58 @@ export function Journey() {
           opacity="0"
         />
 
-        {/* Interceptor */}
         <g
           ref={shipGroupRef}
           transform={`translate(${END_POINT.x},${END_POINT.y})`}
           className="journey-interceptor"
         >
-          {/* Twin engine glow */}
           <g className="journey-engine-glow">
-            <ellipse
-              cx="-15"
-              cy="-6"
-              rx="19"
-              ry="5"
-              fill="url(#journeyEngineCore)"
-            />
-            <ellipse
-              cx="-15"
-              cy="6"
-              rx="19"
-              ry="5"
-              fill="url(#journeyEngineCore)"
-            />
+            <ellipse cx="-15" cy="-6" rx="19" ry="5" fill="url(#journeyEngineCore)" />
+            <ellipse cx="-15" cy="6" rx="19" ry="5" fill="url(#journeyEngineCore)" />
           </g>
 
-          {/* Plasma flames */}
           <g className="journey-engine-flames">
-            <path
-              d="M -10 -6 L -40 -9 L -23 -6 L -40 -3 Z"
-              fill="var(--color-accent)"
-              className="journey-plasma-flame"
-            />
-            <path
-              d="M -10 6 L -40 9 L -23 6 L -40 3 Z"
-              fill="var(--color-accent)"
-              className="journey-plasma-flame journey-plasma-flame--secondary"
-            />
-            <path
-              d="M -11 -6 L -28 -6 L -17 -6 Z"
-              fill="var(--color-hot)"
-              opacity="0.95"
-            />
-            <path
-              d="M -11 6 L -28 6 L -17 6 Z"
-              fill="var(--color-hot)"
-              opacity="0.95"
-            />
+            <path d="M -10 -6 L -40 -9 L -23 -6 L -40 -3 Z" fill="var(--color-accent)" className="journey-plasma-flame" />
+            <path d="M -10 6 L -40 9 L -23 6 L -40 3 Z" fill="var(--color-accent)" className="journey-plasma-flame journey-plasma-flame--secondary" />
+            <path d="M -11 -6 L -28 -6 L -17 -6 Z" fill="var(--color-hot)" opacity="0.95" />
+            <path d="M -11 6 L -28 6 L -17 6 Z" fill="var(--color-hot)" opacity="0.95" />
           </g>
 
-          {/* Engine housing */}
-          <path
-            d="M -9 -10 L -18 -8 L -18 8 L -9 10 Z"
-            fill="#29201a"
-            stroke="#ffb16b"
-            strokeWidth="0.8"
-          />
+          <path d="M -9 -10 L -18 -8 L -18 8 L -9 10 Z" fill="#29201a" stroke="#ffb16b" strokeWidth="0.8" />
+          <path d="M 30 0 L -7 -17 L -17 -15 L -10 0 L -17 15 L -7 17 Z" fill="#17110d" stroke="var(--color-hot)" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M 10 -5 L -9 -14 L -4 -4 Z" fill="#382317" stroke="var(--color-accent)" strokeWidth="0.7" />
+          <path d="M 10 5 L -9 14 L -4 4 Z" fill="#382317" stroke="var(--color-accent)" strokeWidth="0.7" />
+          <path d="M 32 0 L 13 -5 L -11 -4 L -15 0 L -11 4 L 13 5 Z" fill="#d7c9b4" stroke="var(--color-hot)" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M 22 0 L 12 -3 L 1 -2 L -2 0 L 1 2 L 12 3 Z" fill="#39251a" stroke="#ff9b4a" strokeWidth="0.8" />
+          <path d="M 18 0 L 10 -1.5 L 5 -1 L 12 0 Z" fill="var(--color-hot)" opacity="0.75" />
+          <path d="M 8 -4 L -3 -8 M 8 4 L -3 8" fill="none" stroke="var(--color-accent)" strokeWidth="0.8" />
 
-          {/* Main wings */}
-          <path
-            d="M 30 0 L -7 -17 L -17 -15 L -10 0 L -17 15 L -7 17 Z"
-            fill="#17110d"
-            stroke="var(--color-hot)"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-
-          {/* Wing panels */}
-          <path
-            d="M 10 -5 L -9 -14 L -4 -4 Z"
-            fill="#382317"
-            stroke="var(--color-accent)"
-            strokeWidth="0.7"
-          />
-          <path
-            d="M 10 5 L -9 14 L -4 4 Z"
-            fill="#382317"
-            stroke="var(--color-accent)"
-            strokeWidth="0.7"
-          />
-
-          {/* Fuselage */}
-          <path
-            d="M 32 0 L 13 -5 L -11 -4 L -15 0 L -11 4 L 13 5 Z"
-            fill="#d7c9b4"
-            stroke="var(--color-hot)"
-            strokeWidth="1"
-            strokeLinejoin="round"
-          />
-
-          {/* Cockpit */}
-          <path
-            d="M 22 0 L 12 -3 L 1 -2 L -2 0 L 1 2 L 12 3 Z"
-            fill="#39251a"
-            stroke="#ff9b4a"
-            strokeWidth="0.8"
-          />
-
-          <path
-            d="M 18 0 L 10 -1.5 L 5 -1 L 12 0 Z"
-            fill="var(--color-hot)"
-            opacity="0.75"
-          />
-
-          {/* Hull details */}
-          <path
-            d="M 8 -4 L -3 -8 M 8 4 L -3 8"
-            fill="none"
-            stroke="var(--color-accent)"
-            strokeWidth="0.8"
-          />
-
-          {/* Navigation lights */}
           <g className="journey-navigation-lights">
             <circle cx="-15" cy="-15" r="1.8" fill="var(--color-accent)" />
             <circle cx="-15" cy="15" r="1.8" fill="var(--color-hot)" />
           </g>
 
-          <circle
-            cx="30"
-            cy="0"
-            r="1.5"
-            fill="var(--color-hot)"
-            className="journey-nose-light"
-          />
+          <circle cx="30" cy="0" r="1.5" fill="var(--color-hot)" className="journey-nose-light" />
         </g>
       </svg>
 
-      {/* Main viewport composition */}
-      <div className="journey-content">
-        {/* Header */}
-        <header className="journey-header">
+      <div className={`journey-content ${
+        isMobile
+          ? 'journey-content-mobile'
+          : isTablet
+            ? 'journey-content-tablet'
+            : 'journey-content-desktop'
+      } ${isShortScreen ? 'journey-content-short' : ''}`}>
+        <header className="journey-header !mb-8">
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <span className="mono-label text-[10px] tracking-[0.25em] text-text-muted">
+            <div className="flex items-center gap-3 !mb-3">
+              <span className="mono-label text-[11px] tracking-[0.25em] text-text-muted">
                 <span className="text-accent">06</span> — FLIGHT LOG
               </span>
               <span className="journey-accent-line" />
             </div>
 
-            <h2 className="journey-display journey-heading">
+            <h2 className="journey-display journey-heading !text-[clamp(2.5rem,5vw,4.5rem)] !leading-[1.05]">
               <SplitText
                 as="span"
                 trigger="scroll"
@@ -748,87 +676,26 @@ export function Journey() {
           </div>
         </header>
 
-        {/* Compact filters */}
-        <div className="journey-toolbar">
-          <div className="journey-filters">
-            {(
-              [
-                { id: 'all', label: 'ALL' },
-                { id: 'experience', label: 'MISSIONS' },
-                { id: 'education', label: 'EDUCATION' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleSelectFilter(tab.id)}
-                className={`journey-filter ${
-                  filter === tab.id ? 'is-active' : ''
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="journey-instruction">
+        <div className={`journey-toolbar !mb-8 ${
+          isMobile ? 'journey-toolbar-mobile' : ''
+        }`}>
+          {renderFilters(isMobile || isTablet)}
+          <span className="journey-instruction !text-[11px]">
             SELECT A LOG TO INSPECT
           </span>
         </div>
 
-        {/* Flight bays (div, not <main>: App.tsx already has the page <main>) */}
-        <div className="journey-bays">
-          {filter === 'all' && (
-            <div className="journey-bays-grid">
-              <FlightBayGroup
-                bayCode="BAY-01"
-                label="FLIGHT MISSIONS"
-                entries={experienceEntries}
-                activeEntryTitle={activeWaypoint.id}
-                expandedEntryTitle={expandedEntryTitle}
-                onInspectEntry={handleInspectEntry}
-              />
-
-              <FlightBayGroup
-                bayCode="BAY-02"
-                label="PROPULSION STAGES"
-                entries={educationEntries}
-                activeEntryTitle={activeWaypoint.id}
-                expandedEntryTitle={expandedEntryTitle}
-                onInspectEntry={handleInspectEntry}
-              />
-            </div>
-          )}
-
-          {filter === 'experience' && (
-            <div className="journey-single-bay">
-              <FlightBayGroup
-                bayCode="BAY-01"
-                label="FLIGHT MISSIONS"
-                entries={experienceEntries}
-                activeEntryTitle={activeWaypoint.id}
-                expandedEntryTitle={expandedEntryTitle}
-                onInspectEntry={handleInspectEntry}
-              />
-            </div>
-          )}
-
-          {filter === 'education' && (
-            <div className="journey-single-bay">
-              <FlightBayGroup
-                bayCode="BAY-02"
-                label="PROPULSION STAGES"
-                entries={educationEntries}
-                activeEntryTitle={activeWaypoint.id}
-                expandedEntryTitle={expandedEntryTitle}
-                onInspectEntry={handleInspectEntry}
-              />
-            </div>
-          )}
+        <div className={`journey-bays ${
+          isMobile
+            ? 'journey-bays-mobile'
+            : isTablet
+              ? 'journey-bays-tablet'
+              : 'journey-bays-desktop'
+        }`}>
+          {renderBays(isMobile || isTablet)}
         </div>
 
-        {/* Footer telemetry */}
-        <footer className="journey-footer">
+        <footer className="journey-footer !mt-8 !pt-4">
           <span>
             <span className="text-accent">SYS</span> // CAREER TIMELINE
           </span>
