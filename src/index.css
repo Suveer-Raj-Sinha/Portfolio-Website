@@ -3533,16 +3533,18 @@ html[data-section="s0"] .ambient-glow {
    which collapses the Hero to its content height, so the Manifesto shows
    underneath it. This wins because a class beats the bare `section` selector.
    --------------------------------------------------------------------------- */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
   .monolith-hero { min-height: 100vh !important; min-height: 100svh !important; }
 }
 @supports (height: 100dvh) {
-  @media (max-width: 767px) {
+  @media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
     .monolith-hero { min-height: 100dvh !important; }
   }
 }
 
-@media (max-width: 640px) {
+/* Portrait layout = phones AND tablets held upright (any size up to 1024px).
+   Landscape tablets keep the desktop layout. */
+@media (max-width: 1024px) and (orientation: portrait), (max-width: 640px) {
   .monolith-hero {
     --hero-img-pos: 70% 50%;      /* focal point of the monolith (x y) */
     --hero-img-h: 56svh;          /* how much of the screen the image fills */
@@ -3598,7 +3600,7 @@ html[data-section="s0"] .ambient-glow {
   .monolith-hero__eyebrow::before { width: 20px; }
 
   .monolith-hero__headline {
-    font-size: clamp(3.2rem, 17vw, 5.2rem);
+    font-size: clamp(3.2rem, min(17vw, 9.5svh), 8rem);   /* scales with width AND height */
     line-height: 0.9;
     letter-spacing: -0.02em;
   }
@@ -3649,11 +3651,44 @@ html[data-section="s0"] .ambient-glow {
 }
 
 /* Short phones (≈ 700px tall or less): image shrinks first, text never squeezes */
-@media (max-width: 640px) and (max-height: 700px) {
-  .monolith-hero { --hero-img-h: 38svh; padding-top: calc(env(safe-area-inset-top, 0px) + 68px); }
-  .monolith-hero__headline { font-size: clamp(2.8rem, 15vw, 3.9rem); }
-  .monolith-hero__description { height: calc(0.85rem * 1.5 * 3); }
-  .monolith-hero__description p { font-size: 0.85rem; line-height: 1.5; }
+@media (max-height: 700px) and (max-width: 1024px) and (orientation: portrait),
+       (max-height: 700px) and (max-width: 640px) {
+  /* Your existing styles */
+  .monolith-hero {
+    --hero-img-h: 38svh;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 68px);
+  }
+
+  .monolith-hero__headline {
+    font-size: clamp(2.8rem, 15vw, 3.9rem);
+  }
+
+  .monolith-hero__description {
+    height: calc(0.85rem * 1.5 * 3);
+  }
+
+  .monolith-hero__description p {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+}
+
+/* Tablet held upright (641-1024px wide): bigger type, roomier, buttons left-aligned */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: portrait) {
+  .monolith-hero {
+    --hero-img-h: 54svh;
+    padding-left: 8vw;
+    padding-right: 8vw;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 96px);
+  }
+  .monolith-hero__eyebrow { font-size: 0.74rem; margin-bottom: 20px; }
+  .monolith-hero__details { margin-top: 26px; }
+  .monolith-hero__description { height: calc(1.08rem * 1.6 * 3); max-width: 34rem; }
+  .monolith-hero__description p { font-size: 1.08rem; line-height: 1.6; }
+  .monolith-hero__actions { grid-template-columns: auto auto; justify-content: start; gap: 14px; margin-top: 22px; }
+  .monolith-hero__button { min-height: 54px; padding: 0 30px; font-size: 0.9rem; }
+  .monolith-hero__bottom { font-size: 0.64rem; }
+  .monolith-hero__bottom > span:last-child { display: inline; }
 }
 
 /* Very narrow phones: buttons stack */
@@ -3685,12 +3720,6 @@ html[data-section="s0"] .ambient-glow {
   .monolith-hero__button--secondary:hover { transform: none; }
 }
 
-@media (max-width: 767px) {
-  html, body { max-width: 100%; overflow-x: clip; }
-  main { overflow-x: clip; }
-  .monolith-hero__headline, .monolith-hero__copy { max-width: 100%; }
-}
-
 /* =========================================================
    MANIFESTO — MOBILE  (append at the END of src/index.css)
    ========================================================= */
@@ -3706,3 +3735,58 @@ html[data-section="s0"] .ambient-glow {
   /* headline: slightly tighter so 4-5 lines stay compact */
   .manifesto-section h2 { letter-spacing: -0.01em; }
 }
+
+/* =========================================================
+   SECTION FIT  (append at the END of src/index.css)
+   Pairs with src/hooks/useSectionFit.ts
+   ========================================================= */
+
+/* Optional content: hidden progressively when a section is too tall for the screen.
+   data-extra="1" disappears first-ish (level 2), data-extra="2" first (level 1). */
+main > section[data-fit-level="1"] [data-extra="2"],
+main > section[data-fit-level="2"] [data-extra] {
+  display: none !important;
+}
+
+/* Tighter spacing as a section needs more room (replaces shrinking) */
+main > section[data-fit-level="1"] {
+  padding-top: 5rem !important;
+  padding-bottom: 1.25rem !important;
+  row-gap: 0.75rem !important;
+}
+main > section[data-fit-level="2"] {
+  padding-top: 4.5rem !important;
+  padding-bottom: 0.75rem !important;
+  row-gap: 0.5rem !important;
+}
+
+/* One firm snap per section, on every screen size.
+   Sections now fit one screen, so align to the top. */
+html:not(.no-snap) {
+  scroll-snap-type: y mandatory !important;
+}
+html:not(.no-snap) body {
+  scroll-snap-type: none !important;
+}
+html:not(.no-snap) main > section {
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
+}
+/* A section that could not be made to fit scrolls normally instead of clipping */
+html:not(.no-snap) main > section[data-fit="overflow"] {
+  scroll-snap-stop: normal !important;
+}
+
+/* No scrollbars inside sections */
+main > section * {
+  scrollbar-width: none;
+}
+main > section *::-webkit-scrollbar {
+  display: none;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+main { overflow-x: clip; }

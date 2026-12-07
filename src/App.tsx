@@ -18,6 +18,7 @@ import { CyberTerminal } from './components/CyberTerminal';
 import { Toast } from './components/Toast';
 import { applyTheme, getSavedTheme } from './utils/theme';
 import { GalaxyScene } from './components/GalaxyScene';
+import { useSectionFit } from './hooks/useSectionFit';
 
 const ProjectsPage = lazy(() =>
   import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
@@ -27,6 +28,7 @@ function App() {
   const { prefersReducedMotion } = useDeviceCapability();
   const { isProjectsArchive, navigate } = useRoute();
   useTouchSwipe(!isProjectsArchive);
+  useSectionFit(!isProjectsArchive);
 
   // Initialize saved theme on mount
   useEffect(() => {

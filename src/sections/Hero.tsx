@@ -65,7 +65,7 @@ export function Hero() {
 
         <div className="monolith-hero__main">
           <div className="monolith-hero__copy">
-            <p className="monolith-hero__eyebrow">
+            <p className="monolith-hero__eyebrow" data-extra="2">
               DESIGNING DIGITAL EXPERIENCES
             </p>
 
@@ -90,7 +90,7 @@ export function Hero() {
             </h1>
 
             <div ref={subRef} className="monolith-hero__details">
-              <div className="monolith-hero__description">
+              <div className="monolith-hero__description" data-extra="1">
                 <p key={activeLine}>
                   {SUPPORTING_LINES[activeLine]}
                 </p>
@@ -128,7 +128,7 @@ export function Hero() {
         </footer>
       </div>
 
-      <span className="monolith-hero__index" aria-hidden="true">
+      <span className="monolith-hero__index" aria-hidden="true" data-extra="2">
         01 / 07
       </span>
     </section>

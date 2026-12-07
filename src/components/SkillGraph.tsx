@@ -1,4 +1,3 @@
-
 import { useState, useMemo, useRef, useEffect, memo } from 'react';
 import gsap from 'gsap';
 import {
@@ -363,18 +362,18 @@ export function SkillGraph() {
   if (!ready) return null;
 
   return (
-    <div className="w-full max-w-[1340px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-center min-h-0">
+    <div className="w-full max-w-[1340px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 items-center min-h-0">
 
       {/* LEFT COLUMN: DOMAIN TABS, SKILL MATRIX & SPEC HUD */}
 
-      <div className="lg:col-span-5 flex flex-col justify-between gap-3 min-w-0 lg:h-[436px]">
+      <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-between gap-3 min-w-0 lg:h-[436px]">
 
         {/* Domain Selector */}
 
         <div
           role="tablist"
           aria-label="Technology architecture domains"
-          className="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 lg:h-[82px]"
+          className="max-lg:hidden grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 lg:h-[82px]"
         >
           {TECH_BRANCHES.map((branch, idx) => {
             const isSelected = branch.id === activeBranch.id;
@@ -423,14 +422,14 @@ export function SkillGraph() {
 
         {/* Active Domain Matrix */}
 
-        <div className="skill-hud-panel rounded-xl p-3.5 flex flex-col gap-2.5 shrink-0 lg:h-[154px] overflow-hidden">
+        <div className="skill-hud-panel rounded-xl p-3 lg:p-3.5 flex flex-col gap-2 lg:gap-2.5 shrink-0 lg:h-[154px] overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 shrink-0">
             <div className="min-w-0">
               <span className="mono-label text-[10px] uppercase tracking-[0.22em] text-accent block">
                 ACTIVE ORBIT // {activeBranch.label}
               </span>
 
-              <p className="text-xs text-text-muted truncate mt-0.5">
+              <p data-extra="2" className="max-lg:hidden text-xs text-text-muted truncate mt-0.5">
                 {activeBranch.description}
               </p>
             </div>
@@ -440,7 +439,7 @@ export function SkillGraph() {
             </span>
           </div>
 
-          <div className="flex flex-wrap content-start gap-1.5 flex-1 overflow-y-auto pr-0.5">
+          <div className="flex flex-wrap content-start gap-1.5 flex-1 overflow-y-auto pr-0.5 max-lg:overflow-visible">
             {activeBranch.technologies.map((tech) => {
               const isTechActive = tech.id === activeTech.id;
 
@@ -457,7 +456,7 @@ export function SkillGraph() {
                     }
                   }}
                   onClick={() => activateTech(tech, true)}
-                  className={`skill-matrix-pill px-2.5 py-1.5 rounded-lg text-xs font-mono transition-colors duration-150 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechActive ? 'is-active' : ''
+                  className={`skill-matrix-pill max-lg:shrink-0 max-lg:whitespace-nowrap px-2.5 py-1.5 max-lg:py-2 rounded-lg text-xs font-mono transition-colors duration-150 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechActive ? 'is-active' : ''
                     }`}
                 >
                   <MemoTechIcon
@@ -482,7 +481,7 @@ export function SkillGraph() {
 
         {/* Architectural Spec Readout */}
 
-        <div className="skill-spec-card rounded-xl p-3.5 flex flex-col justify-between shrink-0 lg:h-[176px] overflow-hidden">
+        <div className="skill-spec-card rounded-xl p-3 lg:p-3.5 flex flex-col justify-between max-lg:gap-2 shrink-0 lg:h-[176px] overflow-hidden">
           <div className="flex items-start justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
@@ -517,7 +516,7 @@ export function SkillGraph() {
             )}
           </div>
 
-          <p className="text-xs text-text-muted leading-relaxed line-clamp-3 my-auto">
+          <p data-extra="1" className="text-xs text-text-muted leading-relaxed line-clamp-3 max-lg:line-clamp-2 my-auto">
             {activeTech.description}
           </p>
 
@@ -569,7 +568,7 @@ export function SkillGraph() {
 
       <div
         ref={stage3DRef}
-        className="lg:col-span-7 flex items-center justify-center skill-3d-viewport relative"
+        className="order-1 lg:order-2 lg:col-span-7 flex flex-col lg:flex-row items-center justify-center skill-3d-viewport relative"
       >
         {/* Instrument Telemetry */}
 
@@ -598,7 +597,7 @@ export function SkillGraph() {
 
         {/* Astrolabe Container */}
 
-        <div className="relative w-full max-w-[min(560px,calc(100svh-290px))] aspect-square select-none flex items-center justify-center">
+        <div className="relative w-full max-w-[min(560px,calc(100svh-290px))] max-lg:max-w-[min(100%,44svh)] aspect-square select-none flex items-center justify-center">
 
           {/* Unified 3D World */}
 
@@ -813,6 +812,7 @@ export function SkillGraph() {
                 return (
                   <path
                     key={`sat-tether-${tech.id}`}
+                    className="max-lg:hidden"
                     d={pathD}
                     fill="none"
                     stroke={
@@ -843,7 +843,7 @@ export function SkillGraph() {
                   </g>
 
                   {activeSatelliteEntry && (
-                    <g>
+                    <g className="max-lg:hidden">
                       <circle
                         r="7"
                         fill="color-mix(in srgb, var(--color-hot) 32%, transparent)"
@@ -903,7 +903,7 @@ export function SkillGraph() {
                     }
                   }}
                   onClick={() => activateBranch(branch.id, true)}
-                  className={`skill-planet-node skill-3d-planet absolute px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isSelected
+                  className={`skill-planet-node skill-3d-planet absolute px-2.5 py-1 max-lg:py-2 rounded-full text-[11px] font-semibold tracking-wide flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isSelected
                     ? 'is-selected z-30'
                     : 'opacity-85 hover:opacity-100 z-20'
                     }`}
@@ -936,7 +936,7 @@ export function SkillGraph() {
                   onMouseEnter={() => activateTech(tech, false)}
                   onFocus={() => activateTech(tech, false)}
                   onClick={() => activateTech(tech, true)}
-                  className={`skill-satellite-pill skill-3d-satellite absolute px-2.5 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechSelected ? 'is-selected z-40' : 'z-30'
+                  className={`skill-satellite-pill skill-3d-satellite max-lg:hidden absolute px-2.5 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechSelected ? 'is-selected z-40' : 'z-30'
                     }`}
                   style={{
                     left: `${(x / VIEWBOX) * 100}%`,
@@ -956,6 +956,11 @@ export function SkillGraph() {
 
           </div>
         </div>
+
+        {/* Phones: the six domains are the controls; technologies show in the panel below */}
+        <p data-extra="2" className="lg:hidden mono-label text-[10px] tracking-[0.22em] uppercase text-text-muted/70 text-center mt-2">
+          TAP A DOMAIN TO EXPLORE ITS STACK
+        </p>
       </div>
     </div>
   );
