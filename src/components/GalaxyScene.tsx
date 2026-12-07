@@ -415,7 +415,6 @@ function readAccent(): [number, number, number] {
 function shouldUseFallback() {
   if (typeof window === 'undefined') return true;
   const nav = navigator as Navigator & { deviceMemory?: number };
-  if (window.innerWidth < 768) return true;
   if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return true;
   if (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2) return true;
   return false;
@@ -649,13 +648,6 @@ export function GalaxyScene() {
     if (!ready) return;
     const root = rootRef.current;
     if (!root) return;
-    if (
-      !document.querySelector('#about') ||
-      !document.querySelector('#journey') ||
-      !document.querySelector('#contact')
-    ) {
-      return;
-    }
 
     const heroEl = document.querySelector('#hero');
     const skillsEl = document.querySelector('#skills');
@@ -664,7 +656,7 @@ export function GalaxyScene() {
     const journeyEl = document.querySelector('#journey');
     const contactEl = document.querySelector('#contact');
 
-    const firstSel = skillsEl ? '#skills' : projectsEl ? '#projects' : '#about';
+    const firstSel = skillsEl ? '#skills' : projectsEl ? '#projects' : aboutEl ? '#about' : null;
     const canvas = canvasRef.current;
     let ctrl: Controller | null = null;
 
@@ -694,8 +686,9 @@ export function GalaxyScene() {
     let accent = readAccent();
     let elapsed = 0;
     let stepCount = 0;
-    const simEvery = 2; // Run GPGPU sim every 2nd frame for smooth frame pacing
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.0);
+    const simEvery = 2;
+    const isMobile = window.innerWidth < 768;
+    const dpr = isMobile ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25);
     let running = false;
     let poseIdx = -1;
 
@@ -712,15 +705,19 @@ export function GalaxyScene() {
 
     const isInHero = () => {
       const vh = window.innerHeight || 1;
-      if (window.scrollY < 100) return true;
+      if (window.scrollY < 80) return true;
       if (heroEl) {
         const r = heroEl.getBoundingClientRect();
-        if (r.top <= 0 && r.bottom > vh * 0.3) return true;
+        if (r.top <= 0 && r.bottom > vh * 0.35) return true;
       }
       return false;
     };
 
     const syncHeroVisibility = () => {
+      if (fallback) {
+        setRootAlpha(isInHero() ? 0.45 : 0.85);
+        return false;
+      }
       if (isInHero()) {
         setRootAlpha(0);
         return true;
@@ -780,7 +777,6 @@ export function GalaxyScene() {
       const dt = Math.min(deltaMs / 1000, 1 / 30);
       elapsed += dt;
 
-      // Smoothly follow targetP without creating GSAP tweens on scroll
       curP += (targetP - curP) * Math.min(1, dt * 4.2);
       nudge.x += (nudge.tx - nudge.x) * Math.min(1, dt * 3.0);
       nudge.y += (nudge.ty - nudge.y) * Math.min(1, dt * 3.0);
@@ -816,9 +812,17 @@ export function GalaxyScene() {
       stopEls.push(projectsEl);
       stopP.push(stopEls.length === 0 ? 0.0 : 0.25);
     }
-    if (aboutEl && journeyEl && contactEl) {
-      stopEls.push(aboutEl, journeyEl, contactEl);
-      stopP.push(0.55, 0.8, 1.0);
+    if (aboutEl) {
+      stopEls.push(aboutEl);
+      stopP.push(0.55);
+    }
+    if (journeyEl) {
+      stopEls.push(journeyEl);
+      stopP.push(0.8);
+    }
+    if (contactEl) {
+      stopEls.push(contactEl);
+      stopP.push(1.0);
     }
 
     let cachedTops: number[] = [];
@@ -828,7 +832,7 @@ export function GalaxyScene() {
     };
 
     const progressFromScroll = () => {
-      if (cachedTops.length === 0) refreshTops();
+      if (cachedTops.length === 0) return 0;
       const y = window.scrollY;
       if (y <= cachedTops[0]) return stopP[0];
       for (let k = 0; k < cachedTops.length - 1; k++) {
@@ -837,7 +841,7 @@ export function GalaxyScene() {
           return stopP[k] + ((y - cachedTops[k]) / span) * (stopP[k + 1] - stopP[k]);
         }
       }
-      return 1;
+      return stopP[stopP.length - 1] ?? 1;
     };
 
     const onResize = () => {
@@ -865,6 +869,7 @@ export function GalaxyScene() {
       e.preventDefault();
       stopLoop();
       ctrl = null;
+      setFallback(true);
     };
     const onRestored = () => {
       if (!canvas) return;
@@ -873,6 +878,7 @@ export function GalaxyScene() {
         setFallback(true);
         return;
       }
+      setFallback(false);
       if (prefersReducedMotion) renderStatic();
       else if (visActive) startLoop();
     };
@@ -882,8 +888,8 @@ export function GalaxyScene() {
     let visActive = false;
 
     const ctx = gsap.context(() => {
-      setRootAlpha(0);
-      if (fallback) return;
+      syncHeroVisibility();
+      if (fallback || !firstSel) return;
 
       const syncProgress = () => {
         syncHeroVisibility();
@@ -895,11 +901,12 @@ export function GalaxyScene() {
         }
       };
 
+      const endSel = contactEl ? '#contact' : undefined;
+
       ScrollTrigger.create({
         trigger: firstSel,
-        endTrigger: '#contact',
+        ...(endSel ? { endTrigger: endSel, end: 'bottom bottom' } : { end: 'max' }),
         start: 'top bottom',
-        end: 'bottom bottom',
         onUpdate: syncProgress,
         onRefresh: () => {
           refreshTops();
@@ -911,9 +918,8 @@ export function GalaxyScene() {
 
       const visTrigger = ScrollTrigger.create({
         trigger: firstSel,
-        endTrigger: '#contact',
+        ...(endSel ? { endTrigger: endSel, end: 'bottom top' } : { end: 'max' }),
         start: 'top bottom',
-        end: 'bottom top',
         onToggle: (self) => {
           visActive = self.isActive;
           if (self.isActive) startLoop();
@@ -928,8 +934,10 @@ export function GalaxyScene() {
     targetP = progressFromScroll();
     curP = targetP;
     syncHeroVisibility();
-    if (prefersReducedMotion) renderStatic();
-    else if (visActive) startLoop();
+    if (!fallback) {
+      if (prefersReducedMotion) renderStatic();
+      else if (visActive) startLoop();
+    }
 
     const raf = window.requestAnimationFrame(() => {
       refreshTops();
