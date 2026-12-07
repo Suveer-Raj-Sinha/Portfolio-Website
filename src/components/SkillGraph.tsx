@@ -499,44 +499,46 @@ export function SkillGraph() {
 
         {/* Architectural Spec Readout */}
 
-        <div className="skill-spec-card rounded-xl p-3 lg:p-3.5 flex flex-col justify-between max-lg:gap-2 shrink-0 max-lg:h-[9.75rem] lg:h-[176px] overflow-hidden">
-          <div className="flex items-start justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
-                <MemoTechIcon
-                  id={activeTech.iconId}
-                  size={17}
-                />
-              </div>
-
-              <div className="min-w-0">
-                <h3 className="font-semibold text-text text-sm leading-tight truncate" title={activeTech.name}>
-                  {activeTech.name}
-                </h3>
-
-                <span className="mono-label text-[9px] text-accent uppercase tracking-[0.2em] block mt-0.5">
-                  SPEC // {activeBranch.shortLabel} ({ALL_TECHNOLOGIES.length} TOTAL)
-                </span>
-              </div>
+        <p
+          data-extra="1"
+          className="text-xs text-text-muted leading-relaxed line-clamp-3 max-lg:line-clamp-none my-auto"
+        >
+          {activeTech.description}
+        </p> <div className="flex items-start justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
+              <MemoTechIcon
+                id={activeTech.iconId}
+                size={17}
+              />
             </div>
 
-            {activeTech.statusLabel && (
-              <span
-                className={`text-[9px] font-mono px-2 py-0.5 rounded border uppercase tracking-wider shrink-0 ${activeTech.status === 'learning'
-                  ? 'bg-accent/20 border-accent text-accent font-semibold'
-                  : activeTech.status === 'dsa'
-                    ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
-                    : 'bg-ink border-white/10 text-text-muted'
-                  }`}
-              >
-                {activeTech.statusLabel}
+            <div className="min-w-0">
+              <h3 className="font-semibold text-text text-sm leading-tight truncate" title={activeTech.name}>
+                {activeTech.name}
+              </h3>
+
+              <span className="mono-label text-[9px] text-accent uppercase tracking-[0.2em] block mt-0.5">
+                SPEC // {activeBranch.shortLabel} ({ALL_TECHNOLOGIES.length} TOTAL)
               </span>
-            )}
+            </div>
           </div>
 
-          <p data-extra="1" className="text-xs text-text-muted leading-relaxed line-clamp-3 max-lg:line-clamp-2 max-lg:min-h-[2.5rem] my-auto">
-            {activeTech.description}
-          </p>
+          {activeTech.statusLabel && (
+            <span
+              className={`text-[9px] font-mono px-2 py-0.5 rounded border uppercase tracking-wider shrink-0 ${activeTech.status === 'learning'
+                ? 'bg-accent/20 border-accent text-accent font-semibold'
+                : activeTech.status === 'dsa'
+                  ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
+                  : 'bg-ink border-white/10 text-text-muted'
+                }`}
+            >
+              {activeTech.statusLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="skill-spec-card rounded-xl p-3 lg:p-3.5 flex flex-col justify-between max-lg:gap-2 shrink-0 max-lg:h-[9.75rem] lg:h-[176px] overflow-hidden">
 
           <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 h-[30px] shrink-0 overflow-hidden">
             <span className="mono-label text-[9px] text-text-muted/70 uppercase tracking-[0.2em] shrink-0">
