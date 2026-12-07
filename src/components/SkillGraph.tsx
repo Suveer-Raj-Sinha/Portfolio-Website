@@ -425,11 +425,11 @@ export function SkillGraph() {
         <div className="skill-hud-panel rounded-xl p-3 lg:p-3.5 flex flex-col gap-2 lg:gap-2.5 shrink-0 lg:h-[154px] overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 shrink-0">
             <div className="min-w-0">
-              <span className="mono-label text-[10px] uppercase tracking-[0.22em] text-accent block truncate">
+              <span className="mono-label text-[10px] uppercase tracking-[0.22em] text-accent block">
                 ACTIVE ORBIT // {activeBranch.label}
               </span>
 
-              <p data-extra="2" className="max-lg:hidden text-xs text-text-muted truncate mt-0.5">
+              <p data-extra="2" className="text-xs text-text-muted leading-relaxed mt-1">
                 {activeBranch.description}
               </p>
             </div>
@@ -439,59 +439,41 @@ export function SkillGraph() {
             </span>
           </div>
 
-          {/* All domains' chips are stacked in the same grid cell; only the active one is visible.
-              The panel is therefore always as tall as the tallest domain, so the section
-              never changes size when you switch domains. */}
-          <div className="grid flex-1 min-h-0 overflow-y-auto pr-0.5 max-lg:overflow-visible">
-            {TECH_BRANCHES.map((branch) => {
-              const isBranchActive = branch.id === activeBranch.id;
+          <div className="flex flex-wrap content-start gap-1.5 flex-1 overflow-y-auto pr-0.5 max-lg:overflow-visible">
+            {activeBranch.technologies.map((tech) => {
+              const isTechActive = tech.id === activeTech.id;
 
               return (
-                <div
-                  key={`chips-${branch.id}`}
-                  aria-hidden={!isBranchActive}
-                  className={`col-start-1 row-start-1 flex flex-wrap content-start gap-1.5 ${isBranchActive ? '' : 'invisible pointer-events-none'
+                <button
+                  key={tech.id}
+                  type="button"
+                  onPointerEnter={(e) => {
+                    if (
+                      e.pointerType === 'mouse' ||
+                      e.pointerType === 'pen'
+                    ) {
+                      activateTech(tech, false);
+                    }
+                  }}
+                  onClick={() => activateTech(tech, true)}
+                  className={`skill-matrix-pill max-lg:shrink-0 max-lg:whitespace-nowrap px-2.5 py-1.5 max-lg:py-2 rounded-lg text-xs font-mono transition-colors duration-150 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechActive ? 'is-active' : ''
                     }`}
                 >
-                  {branch.technologies.map((tech) => {
-                    const isTechActive =
-                      isBranchActive && tech.id === activeTech.id;
+                  <MemoTechIcon
+                    id={tech.iconId}
+                    size={13}
+                    className="shrink-0"
+                  />
 
-                    return (
-                      <button
-                        key={tech.id}
-                        type="button"
-                        tabIndex={isBranchActive ? 0 : -1}
-                        onPointerEnter={(e) => {
-                          if (
-                            e.pointerType === 'mouse' ||
-                            e.pointerType === 'pen'
-                          ) {
-                            activateTech(tech, false);
-                          }
-                        }}
-                        onClick={() => activateTech(tech, true)}
-                        className={`skill-matrix-pill max-lg:shrink-0 max-lg:whitespace-nowrap px-2.5 py-1.5 max-lg:py-2 rounded-lg text-xs font-mono transition-colors duration-150 flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isTechActive ? 'is-active' : ''
-                          }`}
-                      >
-                        <MemoTechIcon
-                          id={tech.iconId}
-                          size={13}
-                          className="shrink-0"
-                        />
+                  <span className="text-[11px]">{tech.name}</span>
 
-                        <span className="text-[11px]">{tech.name}</span>
-
-                        {tech.status === 'learning' && (
-                          <span
-                            className="w-1.5 h-1.5 rounded-full bg-accent"
-                            title="Currently learning"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                  {tech.status === 'learning' && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-accent"
+                      title="Currently learning"
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
@@ -499,46 +481,44 @@ export function SkillGraph() {
 
         {/* Architectural Spec Readout */}
 
-        <p
-          data-extra="1"
-          className="text-xs text-text-muted leading-relaxed line-clamp-3 max-lg:line-clamp-none my-auto"
-        >
-          {activeTech.description}
-        </p> <div className="flex items-start justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
-              <MemoTechIcon
-                id={activeTech.iconId}
-                size={17}
-              />
+        <div className="skill-spec-card rounded-xl p-3 lg:p-3.5 flex flex-col justify-between max-lg:gap-2 shrink-0 lg:h-[176px] overflow-hidden">
+          <div className="flex items-start justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 rounded-lg bg-ink border border-accent/45 flex items-center justify-center shrink-0">
+                <MemoTechIcon
+                  id={activeTech.iconId}
+                  size={17}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="font-semibold text-text text-sm leading-tight truncate">
+                  {activeTech.name}
+                </h3>
+
+                <span className="mono-label text-[9px] text-accent uppercase tracking-[0.2em] block mt-0.5">
+                  SPEC // {activeBranch.shortLabel} ({ALL_TECHNOLOGIES.length} TOTAL)
+                </span>
+              </div>
             </div>
 
-            <div className="min-w-0">
-              <h3 className="font-semibold text-text text-sm leading-tight truncate" title={activeTech.name}>
-                {activeTech.name}
-              </h3>
-
-              <span className="mono-label text-[9px] text-accent uppercase tracking-[0.2em] block mt-0.5">
-                SPEC // {activeBranch.shortLabel} ({ALL_TECHNOLOGIES.length} TOTAL)
+            {activeTech.statusLabel && (
+              <span
+                className={`text-[9px] font-mono px-2 py-0.5 rounded border uppercase tracking-wider shrink-0 ${activeTech.status === 'learning'
+                  ? 'bg-accent/20 border-accent text-accent font-semibold'
+                  : activeTech.status === 'dsa'
+                    ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
+                    : 'bg-ink border-white/10 text-text-muted'
+                  }`}
+              >
+                {activeTech.statusLabel}
               </span>
-            </div>
+            )}
           </div>
 
-          {activeTech.statusLabel && (
-            <span
-              className={`text-[9px] font-mono px-2 py-0.5 rounded border uppercase tracking-wider shrink-0 ${activeTech.status === 'learning'
-                ? 'bg-accent/20 border-accent text-accent font-semibold'
-                : activeTech.status === 'dsa'
-                  ? 'bg-cyan-950/50 border-cyan-500/50 text-cyan-400 font-medium'
-                  : 'bg-ink border-white/10 text-text-muted'
-                }`}
-            >
-              {activeTech.statusLabel}
-            </span>
-          )}
-        </div>
-
-        <div className="skill-spec-card rounded-xl p-3 lg:p-3.5 flex flex-col justify-between max-lg:gap-2 shrink-0 max-lg:h-[9.75rem] lg:h-[176px] overflow-hidden">
+          <p data-extra="1" className="text-xs text-text-muted leading-relaxed line-clamp-3 my-auto">
+            {activeTech.description}
+          </p>
 
           <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 h-[30px] shrink-0 overflow-hidden">
             <span className="mono-label text-[9px] text-text-muted/70 uppercase tracking-[0.2em] shrink-0">
