@@ -3,7 +3,6 @@ import { profile, skillGroups } from '../data/profile';
 import { projects } from '../data/projects';
 import { triggerOpenProject, triggerOpenTerminal } from '../utils/events';
 import { showToast } from '../hooks/useToast';
-import { THEMES, applyTheme } from '../utils/theme';
 import {
   playDrawerSound,
   playHoverSound,
@@ -181,18 +180,7 @@ export function CommandPalette() {
       },
     ];
 
-    const themeItems: PaletteItem[] = THEMES.map((t) => ({
-      id: `theme-${t.id}`,
-      title: `Theme // ${t.label}`,
-      category: 'Actions' as const,
-      hint: t.description,
-      action: () => {
-        applyTheme(t.id);
-        showToast(`COLORWAY // ${t.label.toUpperCase()}`, 'accent');
-      },
-    }));
-
-    return [...themeItems, ...actionItems, ...navItems, ...projectItems, ...skillItems];
+    return [...actionItems, ...navItems, ...projectItems, ...skillItems];
   }, []);
 
   // Filter items based on query
