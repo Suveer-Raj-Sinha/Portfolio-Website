@@ -2352,3 +2352,68 @@ html[data-section="s1"] .galaxy-root {
 }
 
 
+
+
+/* =========================================================
+   JOURNEY — PHONES + TABLETS  (append at the END of src/index.css)
+   Fixes: "All" showing only the degrees, content clipped by
+   overflow:hidden, and nothing scrolling inside the section.
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .journey-section {
+    overflow: clip !important;
+  }
+
+  .journey-content {
+    width: calc(100% - 2.5rem) !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    padding-top: 4.75rem !important;
+    padding-bottom: 1rem !important;
+  }
+  @media (min-width: 641px) {
+    .journey-content { width: calc(100% - 5rem) !important; padding-top: 5.5rem !important; }
+  }
+
+  /* nothing may clip or scroll the lists */
+  .journey-bays,
+  .journey-bays-grid,
+  .journey-single-bay,
+  .journey-entry-list {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .journey-bays { flex: 0 0 auto !important; }
+
+  .journey-footer { margin-top: auto; }
+}
+
+/* Phones: one column, BOTH bays visible (this is the "All" fix) */
+@media (max-width: 768px) {
+  .journey-bays-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.75rem !important;
+  }
+  .journey-bays-grid > .journey-bay,
+  .journey-bays-grid .journey-bay:nth-child(1),
+  .journey-bays-grid .journey-bay:nth-child(2) {
+    display: flex !important;
+  }
+  .journey-single-bay { width: 100% !important; }
+
+  .journey-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+
+  .journey-toolbar { flex-direction: row; align-items: center; width: 100%; }
+  .journey-filters {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.4rem;
+  }
+  .journey-filter { text-align: center; justify-content: center; }
+
+  .journey-entry-bullets li { font-size: 10.5px; }
+  .journey-entry-tech span { font-size: 9px; }
+}

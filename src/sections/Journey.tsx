@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useCallback } from 'react';
 import gsap from 'gsap';
 import { SplitText } from '../components/SplitText';
@@ -86,7 +85,7 @@ function FlightBayGroup({
 }) {
   return (
     <div className={`journey-bay ${compact ? 'journey-bay-compact' : ''}`}>
-      <div className="journey-bay-heading !mb-5 !pb-3">
+      <div data-extra="2" className="journey-bay-heading !mb-2 !pb-2 sm:!mb-5 sm:!pb-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="journey-bay-indicator" />
           <span className="mono-label text-accent tracking-[0.18em] !text-[11px]">
@@ -98,7 +97,7 @@ function FlightBayGroup({
         </span>
       </div>
 
-      <div className="journey-entry-list !gap-3">
+      <div className="journey-entry-list !gap-2 sm:!gap-3">
         {entries.map((entry, idx) => {
           const isTargeted = activeEntryTitle === entry.title;
           const isExpanded = expandedEntryTitle === entry.title;
@@ -111,7 +110,7 @@ function FlightBayGroup({
             >
               <button
                 type="button"
-                className="journey-entry-trigger !py-4 !px-4 !gap-4"
+                className="journey-entry-trigger !py-2.5 !px-3 !gap-3 sm:!py-4 sm:!px-4 sm:!gap-4"
                 aria-expanded={isExpanded}
                 onClick={() => onInspectEntry(entry, true)}
               >
@@ -122,7 +121,7 @@ function FlightBayGroup({
                 />
 
                 <span className="journey-entry-main">
-                  <span className="journey-entry-meta !text-[11px] !mb-2">
+                  <span className="journey-entry-meta !text-[10px] sm:!text-[11px] !mb-1 sm:!mb-2">
                     <span>{entry.period}</span>
                     {entry.badge && (
                       <span className="journey-entry-badge">
@@ -131,11 +130,11 @@ function FlightBayGroup({
                     )}
                   </span>
 
-                  <span className="journey-entry-title !text-[15px] !leading-snug">
+                  <span className="journey-entry-title !text-[13px] sm:!text-[15px] !leading-snug">
                     {entry.title}
                   </span>
 
-                  <span className="journey-entry-org !text-[12px] !mt-1.5">
+                  <span className="journey-entry-org !text-[11px] sm:!text-[12px] !mt-1 sm:!mt-1.5">
                     {entry.org}
                   </span>
                 </span>
@@ -149,7 +148,7 @@ function FlightBayGroup({
                 <div className="journey-entry-details">
                   {entry.bullets && entry.bullets.length > 0 && (
                     <ul className="journey-entry-bullets">
-                      {entry.bullets.slice(0, 2).map((bullet) => (
+                      {entry.bullets.slice(0, compact ? 1 : 2).map((bullet) => (
                         <li key={bullet}>{bullet}</li>
                       ))}
                     </ul>
@@ -157,7 +156,7 @@ function FlightBayGroup({
 
                   {entry.tech && entry.tech.length > 0 && (
                     <div className="journey-entry-tech">
-                      {entry.tech.map((tech) => (
+                      {entry.tech.slice(0, compact ? 4 : entry.tech.length).map((tech) => (
                         <span key={tech}>{tech}</span>
                       ))}
                     </div>
@@ -415,7 +414,7 @@ export function Journey() {
           key={tab.id}
           type="button"
           onClick={() => handleSelectFilter(tab.id)}
-          className={`journey-filter ${filter === tab.id ? 'is-active' : ''} !py-3 !px-5 !text-[11px]`}
+          className={`journey-filter ${filter === tab.id ? 'is-active' : ''} !py-2 !px-3 sm:!py-3 sm:!px-5 !text-[10px] sm:!text-[11px]`}
         >
           {tab.label}
         </button>
@@ -654,16 +653,16 @@ export function Journey() {
             ? 'journey-content-tablet'
             : 'journey-content-desktop'
       } ${isShortScreen ? 'journey-content-short' : ''}`}>
-        <header className="journey-header !mb-8">
+        <header className="journey-header !mb-3 sm:!mb-8">
           <div>
-            <div className="flex items-center gap-3 !mb-3">
+            <div className="flex items-center gap-3 !mb-2 sm:!mb-3">
               <span className="mono-label text-[11px] tracking-[0.25em] text-text-muted">
                 <span className="text-accent">06</span> — FLIGHT LOG
               </span>
               <span className="journey-accent-line" />
             </div>
 
-            <h2 className="journey-display journey-heading !text-[clamp(2.5rem,5vw,4.5rem)] !leading-[1.05]">
+            <h2 className="journey-display journey-heading !text-[clamp(2rem,9vw,3rem)] sm:!text-[clamp(2.5rem,5vw,4.5rem)] !leading-[1.05]">
               <SplitText
                 as="span"
                 trigger="scroll"
@@ -676,11 +675,11 @@ export function Journey() {
           </div>
         </header>
 
-        <div className={`journey-toolbar !mb-8 ${
+        <div className={`journey-toolbar !mb-3 sm:!mb-8 ${
           isMobile ? 'journey-toolbar-mobile' : ''
         }`}>
           {renderFilters(isMobile || isTablet)}
-          <span className="journey-instruction !text-[11px]">
+          <span data-extra="2" className="journey-instruction !text-[11px]">
             SELECT A LOG TO INSPECT
           </span>
         </div>
@@ -695,7 +694,7 @@ export function Journey() {
           {renderBays(isMobile || isTablet)}
         </div>
 
-        <footer className="journey-footer !mt-8 !pt-4">
+        <footer data-extra="2" className="journey-footer !mt-3 sm:!mt-8 !pt-2 sm:!pt-4">
           <span>
             <span className="text-accent">SYS</span> // CAREER TIMELINE
           </span>
